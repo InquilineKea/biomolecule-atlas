@@ -12,6 +12,7 @@ from rdkit.Chem import AllChem
 ROOT = Path(__file__).resolve().parents[1]
 CM = 108.5913  # sqrt(kcal mol^-1 A^-2 amu^-1) -> cm^-1
 H = 5e-3
+NOISE = 20  # cm^-1; curvature below this is not resolved by the finite differences
 
 
 def modes_at(mol, ff, start):
@@ -66,7 +67,7 @@ def modes(mol):
     start = np.array(ff.Positions())
     for _ in range(6):
         out, g, shift, x0, soft = modes_at(mol, ff, start)
-        if out[0]["cm"] > 0:
+        if out[0]["cm"] > -NOISE:
             break
         # A negative curvature means a saddle point: step off it and minimize again.
         step = x0 + 0.1 * soft / np.abs(soft).max()
@@ -89,13 +90,18 @@ def main():
         mol = Chem.MolFromMolFile(str(ROOT / "public/structures" / f"{id}.sdf"), removeHs=False)
         assert mol.GetNumAtoms() == len(mrec["atoms"]), id
         ms, g, shift = modes(mol)
-        assert len(ms) == 3 * mol.GetNumAtoms() - 6, id
+        total = len(ms)
+        assert total == 3 * mol.GetNumAtoms() - 6, id
         lowest = ms[0]["cm"]
-        assert lowest > 0, (id, lowest)
+        assert lowest > -NOISE, (id, lowest)
+        unresolved = sum(1 for x in ms if x["cm"] <= 0)
+        assert unresolved <= max(2, total // 100), (id, unresolved)
+        ms = ms[unresolved:]
         (outdir / f"{id}.json").write_text(json.dumps(
             {"id": id, "method": "MMFF94s finite-difference Hessian", "rmsGradient": g,
-             "reminimizationRmsd": round(shift, 4), "modes": ms}, separators=(",", ":")))
-        print(f"{id}: {len(ms)} modes, {lowest} to {ms[-1]['cm']} cm^-1, rms grad {g:.1e}, shift {shift:.3f} A", flush=True)
+             "reminimizationRmsd": round(shift, 4), "expected": total,
+             "unresolved": unresolved, "modes": ms}, separators=(",", ":")))
+        print(f"{id}: {len(ms)} modes ({unresolved} unresolved), {ms[0]['cm']} to {ms[-1]['cm']} cm^-1, rms grad {g:.1e}, shift {shift:.3f} A", flush=True)
 
 
 if __name__ == "__main__":

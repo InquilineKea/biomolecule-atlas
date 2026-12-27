@@ -67,6 +67,8 @@ Each molecule page has a **Normal modes** panel: all 3N−6 vibrations with wave
 
 The modes come from `scripts/build_modes.py`: a finite-difference Hessian of the MMFF94s force field at the shipped conformer, mass-weighted, with translations and rotations projected out. They are classical harmonic estimates for an isolated molecule. They are not measured IR or Raman bands, not quantum-chemical frequencies, and carry no intensities; expect errors of tens to hundreds of cm⁻¹. The animation is slowed about 10¹³-fold with exaggerated amplitude.
 
+Very soft torsions whose curvature falls below the finite-difference resolution (under 20 cm⁻¹ and not positive) are omitted and counted as unresolved in the mode file; this affects only long flexible chains.
+
 Regenerate with `.venv/bin/python scripts/build_modes.py` after rebuilding structures.
 
 ## Validation

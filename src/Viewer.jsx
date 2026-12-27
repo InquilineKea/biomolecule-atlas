@@ -555,8 +555,8 @@ export default function Viewer({ molecule, compact = false }) {
               <Activity size={14} /> Normal modes
             </button>
             <span>
-              {molecule.atoms.length * 3 - 6} computed vibrations · harmonic
-              force-field estimate, not a measured spectrum
+              {molecule.atoms.length * 3 - 6} vibrations · harmonic force-field
+              estimate, not a measured spectrum
             </span>
           </div>
           {vibOpen && vibError && <p role="alert">{vibError}</p>}
@@ -654,6 +654,9 @@ export default function Viewer({ molecule, compact = false }) {
               </div>
               <p>
                 {vibData.method} on the displayed conformer, isolated molecule.
+                {vibData.unresolved
+                  ? ` ${vibData.unresolved} very soft torsion(s) fall below the numerical resolution and are omitted.`
+                  : ""}
                 Motion is slowed about 10¹³-fold and exaggerated; faster modes
                 are drawn faster. Wavenumbers can differ from experiment by tens
                 to hundreds of cm⁻¹, and no IR or Raman intensities are
