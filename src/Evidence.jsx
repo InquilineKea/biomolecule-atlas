@@ -8,11 +8,12 @@ export default function Evidence({ onSelect }) {
     <div className="content-page evidence-page">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">The conceptual foundation</p>
-          <h1>Reading Timblin’s work carefully</h1>
+          <p className="eyebrow">Sources, methods and interpretation</p>
+          <h1>Evidence & methods</h1>
           <p>
-            Hydroxyestrogens, mitochondrial stress, and the metabolic support of
-            inflammatory gene expression.
+            Current coverage: steroid biochemistry, redox chemistry and a
+            focused Timblin macrophage case study. Evidence is not transferred
+            across unrelated molecular families.
           </p>
         </div>
         <BookOpen className="muted" size={32} />

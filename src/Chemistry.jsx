@@ -76,7 +76,7 @@ const reactions = [
   ],
 ];
 export default function Chemistry({ molecules, onSelect }) {
-  const [map, setMap] = useState("estrogen"),
+  const [map, setMap] = useState("steroids"),
     [lineage, setLineage] = useState("e1");
   const byId = Object.fromEntries(molecules.map((m) => [m.id, m]));
   const Node = ({ id, note }) =>

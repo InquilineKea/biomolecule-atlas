@@ -14,10 +14,16 @@ test("all app sections and all 53 molecule detail views render without exception
     const { default: molecules } = await server.ssrLoadModule(
       "/src/data/molecules.json",
     );
-    for (const tab of ["molecules", "chemistry", "kinetics", "evidence"]) {
+    for (const tab of [
+      "overview",
+      "molecules",
+      "chemistry",
+      "kinetics",
+      "evidence",
+    ]) {
       global.window = { location: { search: `?tab=${tab}&molecule=e2` } };
       const html = renderToString(React.createElement(App));
-      assert.ok(html.includes("Estrogen atlas"));
+      assert.ok(html.includes("Biomolecule atlas"));
       assert.ok(!html.includes("undefined"));
       if (tab === "kinetics") assert.ok(html.includes("CYP17A1"));
     }

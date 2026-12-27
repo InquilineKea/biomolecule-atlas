@@ -1,6 +1,6 @@
-# Estrogen atlas
+# Biomolecule atlas
 
-An interactive chemical explorer centered on estradiol, estrogen catechols and quinones, xenoestrogens, and a broader steroid library. The biological narrative is grounded in Greg A. Timblin and colleagues’ macrophage mitohormesis research; the numerical model is deliberately not a fitted macrophage model.
+An extensible molecular chemistry explorer organized into collections: steroid hormones, sterols and related biomolecules, redox intermediates, and environmental/plant molecules. The current release covers small molecules, not proteins, nucleic acids or complexes. The biological narrative is grounded in Greg A. Timblin and colleagues’ macrophage mitohormesis research; the numerical model is deliberately not a fitted macrophage model.
 
 ## Run
 
@@ -28,7 +28,7 @@ The production preview uses port 4173. The `dist/` directory can also be served 
 - **Kinetics:** 18 source-qualified records—quinone half-lives and derived disappearance rates, COMT Km/Vmax, and CYP17A1 Km/kcat. Adjustable quinone-fate and COMT assay visualizations, CSV export and parameter export.
 - **Timblin & evidence:** primary findings, competing interpretations, experimental boundaries and a linked source library.
 
-State links use `?tab=molecules&molecule=e2`; other tabs are `chemistry`, `kinetics` and `evidence`.
+State links use `?tab=molecules&molecule=e2`; the default landing tab is `overview`, followed by `chemistry`, `kinetics` and `evidence`.
 
 ## Data provenance
 
@@ -95,3 +95,7 @@ The app is a self-contained repository, including the UI package under `vendor/`
 - GitHub Pages from a private repository requires an eligible GitHub plan. A private source repository does not automatically make a Pages website private; review the site's visibility before enabling it.
 
 The Devin-hosted version is separate from GitHub Pages. It wakes this managing session on visits; archiving or ending the session takes that hosted version offline.
+
+## Extending the atlas
+
+Add small-molecule identities in `scripts/catalog.py`, regenerate structures with `--extended`, and register related collections in `src/data/collections.js`. Keep each measured parameter tied to its own source, substrate and conditions. Update structural/data validation when expanding the catalog. Protein/nucleic-acid support should add a separate structure schema and viewer adapter rather than pretending that an RDKit small-molecule conformer represents a macromolecular complex.

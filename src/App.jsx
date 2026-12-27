@@ -19,12 +19,14 @@ import Viewer from "./Viewer";
 import Kinetics, { RateTable, SourceLink } from "./Kinetics";
 import Chemistry from "./Chemistry";
 import Evidence from "./Evidence";
+import Overview from "./Overview";
 import { download } from "./utils";
 const tabs = [
-  ["molecules", "Molecule library", Atom],
+  ["overview", "Explore", Layers],
+  ["molecules", "Molecular library", Atom],
   ["chemistry", "Reaction maps", GitBranch],
   ["kinetics", "Kinetics", ChartNoAxesCombined],
-  ["evidence", "Timblin & evidence", BookOpen],
+  ["evidence", "Evidence & methods", BookOpen],
 ];
 const families = [
   "All molecules",
@@ -238,22 +240,30 @@ export default function App() {
   const [tab, setTab] = useState(
       tabs.some(([id]) => id === query.get("tab"))
         ? query.get("tab")
-        : "molecules",
+        : "overview",
     ),
     [selected, setSelected] = useState(
       molecules.some((m) => m.id === query.get("molecule"))
         ? query.get("molecule")
-        : "e2",
+        : "chol",
     ),
     [search, setSearch] = useState(""),
     [family, setFamily] = useState("All molecules"),
+    [collection, setCollection] = useState(null),
     [compare, setCompare] = useState(false),
     [compareId, setCompareId] = useState("4oh-e1");
   const m = molecules.find((x) => x.id === selected),
     comparison = molecules.find((x) => x.id === compareId),
     filtered = useMemo(
-      () => filterMolecules(molecules, search, family),
-      [search, family],
+      () =>
+        filterMolecules(
+          collection
+            ? molecules.filter((m) => collection.members.includes(m.id))
+            : molecules,
+          search,
+          family,
+        ),
+      [search, family, collection],
     );
   useEffect(() => {
     if (selected === compareId)
@@ -272,18 +282,18 @@ export default function App() {
     window.history.replaceState({}, "", url);
     document.title =
       (tab === "molecules" ? m.name : tabs.find(([id]) => id === tab)[1]) +
-      " · Estrogen atlas";
+      " · Biomolecule atlas";
   }, [tab, selected]);
   return (
     <TooltipProvider>
       <header className="app-header">
-        <a href="?tab=molecules&molecule=e2" className="brand">
+        <a href="?tab=overview" className="brand">
           <span className="brand-icon">
             <Atom size={25} />
           </span>
           <div>
-            <strong>Estrogen atlas</strong>
-            <span>Molecular chemistry explorer</span>
+            <strong>Biomolecule atlas</strong>
+            <span>Structures · chemistry · biological context</span>
           </div>
         </a>
         <div className="header-meta">
@@ -295,7 +305,7 @@ export default function App() {
           size="sm"
           onClick={() =>
             download(
-              "estrogen-atlas-data.json",
+              "biomolecule-atlas-data.json",
               JSON.stringify(
                 { version: 1, molecules, kineticConstants, sources },
                 null,
@@ -323,11 +333,25 @@ export default function App() {
         ))}
         <span>STRUCTURE → REACTIVITY → BIOLOGY</span>
       </nav>
-      {tab === "molecules" ? (
+      {tab === "overview" ? (
+        <main>
+          <Overview
+            molecules={molecules}
+            onSelect={onSelect}
+            setTab={setTab}
+            onCollection={(c) => {
+              setCollection(c);
+              setSearch("");
+              setFamily("All molecules");
+              setTab("molecules");
+            }}
+          />
+        </main>
+      ) : tab === "molecules" ? (
         <main className="molecule-workspace">
           <aside className="library">
             <div className="library-heading">
-              <h2>Compound library</h2>
+              <h2>{collection?.title || "Compound library"}</h2>
               <span>{molecules.length}</span>
             </div>
             <div className="search-field">
@@ -363,6 +387,15 @@ export default function App() {
                 ))}
               </select>
             </label>
+            {collection && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCollection(null)}
+              >
+                Show all collections <X size={12} />
+              </Button>
+            )}
             <div className="results-count">
               {filtered.length} compounds <span>local structures</span>
             </div>
@@ -397,6 +430,7 @@ export default function App() {
                     onClick={() => {
                       setSearch("");
                       setFamily("All molecules");
+                      setCollection(null);
                     }}
                   >
                     Clear filters
@@ -520,11 +554,14 @@ export default function App() {
             <MoleculeDetails molecule={m} onSelect={onSelect} setTab={setTab} />
             <section className="guided-entry">
               <div>
-                <p className="eyebrow">Start with the Timblin connection</p>
-                <h3>A hydroxyl group can change the story.</h3>
+                <p className="eyebrow">
+                  Connect structure, chemistry and biological context
+                </p>
+                <h3>One molecular change can open a different pathway.</h3>
                 <p>
-                  Compare estradiol with a catechol metabolite, then follow its
-                  oxidation to an electrophilic quinone.
+                  Explore steroidogenesis, redox chemistry and experimental
+                  evidence. Shared scaffolds do not imply shared biological
+                  effects.
                 </p>
               </div>
               <div className="button-row">
@@ -532,12 +569,10 @@ export default function App() {
                   size="sm"
                   variant="secondary"
                   onClick={() => {
-                    setSelected("e2");
-                    setCompareId("4oh-e1");
-                    setCompare(true);
+                    setTab("chemistry");
                   }}
                 >
-                  E2 versus 4-OHE1
+                  Open reaction pathways
                 </Button>
                 <Button
                   size="sm"

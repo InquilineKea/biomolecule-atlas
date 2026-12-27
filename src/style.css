@@ -1856,3 +1856,126 @@ footer {
     scroll-behavior: auto !important;
   }
 }
+.atlas-intro {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin: 10px 0 38px;
+}
+.atlas-intro h1 {
+  font-size: 42px;
+  letter-spacing: -1.4px;
+}
+.atlas-deck {
+  font-size: 23px;
+  color: var(--text);
+  line-height: 1.4;
+  margin: 18px 0;
+}
+.atlas-intro .button-row {
+  margin-top: 24px;
+}
+.atlas-feature {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.atlas-feature img {
+  width: 100%;
+  height: 225px;
+  object-fit: contain;
+}
+.atlas-feature small {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+}
+.atlas-feature strong {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+}
+.atlas-feature span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.collection-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.collection-card p {
+  flex: 1;
+  font-size: 12px;
+}
+.collection-card small {
+  color: var(--text-muted);
+}
+.collection-card h2 {
+  font-size: 16px;
+  margin-top: 7px;
+}
+.collection-card button:last-child {
+  margin-top: 10px;
+}
+.collection-image {
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.collection-image img {
+  width: 100%;
+  height: 125px;
+  object-fit: contain;
+}
+.atlas-home > .callout {
+  margin-top: 24px;
+}
+.atlas-home .guided-entry {
+  margin-top: 28px;
+}
+@media (max-width: 1000px) {
+  .collection-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .atlas-intro {
+    gap: 25px;
+  }
+  .atlas-intro h1 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 620px) {
+  .atlas-intro {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .atlas-intro h1 {
+    font-size: 32px;
+  }
+  .atlas-deck {
+    font-size: 21px;
+  }
+  .atlas-feature img {
+    height: 150px;
+  }
+  .collection-grid {
+    grid-template-columns: 1fr;
+  }
+  .collection-image img {
+    height: 150px;
+  }
+}
