@@ -270,15 +270,16 @@ export default function App() {
       setCompareId(selected === "e2" ? "4oh-e1" : "e2");
   }, [selected, compareId]);
   const onSelect = (id) => {
-    if (molecules.some((m) => m.id === id)) {
-      if (!filtered.some((m) => m.id === id)) {
-        setSearch("");
-        setFamily("All molecules");
-        setCollection(null);
-      }
-      setSelected(id);
-      setTab("molecules");
-    }
+    const target = molecules.find((m) => m.id === id);
+    if (!target) return;
+    // Drop only the filters that would hide the target from the list.
+    if (collection && !collection.members.includes(id)) setCollection(null);
+    if (family !== "All molecules" && target.family !== family)
+      setFamily("All molecules");
+    if (!filterMolecules([target], search, "All molecules").length)
+      setSearch("");
+    setSelected(id);
+    setTab("molecules");
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
