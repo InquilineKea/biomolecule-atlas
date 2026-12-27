@@ -133,6 +133,7 @@ export default function Viewer({ molecule, compact = false }) {
   const host = useRef(null),
     engine = useRef(null),
     [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
     [style, setStyle] = useState("ballstick"),
     [hydrogens, setHydrogens] = useState(false),
     [labels, setLabels] = useState(false),
@@ -362,11 +363,7 @@ export default function Viewer({ molecule, compact = false }) {
                 onClick={() => {
                   host.current?.parentElement
                     .requestFullscreen?.()
-                    .catch(() =>
-                      setError(
-                        "Fullscreen is unavailable; the inline viewer remains usable.",
-                      ),
-                    );
+                    .catch(() => setNotice("Fullscreen is unavailable here."));
                 }}
                 aria-label="Fullscreen viewer"
               >
@@ -384,7 +381,8 @@ export default function Viewer({ molecule, compact = false }) {
                   (distance
                     ? " · " + distance + " Å"
                     : " · select another atom to measure")
-                : "Drag to rotate · scroll / pinch to zoom · click atoms to measure"}
+                : notice ||
+                  "Drag to rotate · scroll / pinch to zoom · click atoms to measure"}
             </div>
           </>
         )}
