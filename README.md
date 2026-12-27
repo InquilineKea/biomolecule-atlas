@@ -69,6 +69,8 @@ The modes come from `scripts/build_modes.py`: a finite-difference Hessian of the
 
 Very soft torsions whose curvature falls below the finite-difference resolution (under 20 cm⁻¹ and not positive) are omitted and counted as unresolved in the mode file; this affects only long flexible chains.
 
+**Sound.** The panel can play the selected mode as a tone, step through all modes in sequence, or play every mode together as one chord. Each wavenumber is multiplied by the same factor (1 cm⁻¹ → 0.5 Hz, about 36 octaves down), so the pitch intervals are the molecule's computed frequency ratios. Loudness is uniform and does not represent IR or Raman intensity; modes below about 60 cm⁻¹ fall under the audible range.
+
 Regenerate with `.venv/bin/python scripts/build_modes.py` after rebuilding structures.
 
 ## Validation
@@ -83,7 +85,7 @@ Tests cover measured half-life recovery, analytic branching ratios, nonnegative 
 
 ## Principal sources
 
-- Timblin et al. (2021), *Mitohormesis reprogrammes macrophage metabolism to enforce tolerance*. https://doi.org/10.1038/s42255-021-00392-w
+- Timblin et al. (2021), _Mitohormesis reprogrammes macrophage metabolism to enforce tolerance_. https://doi.org/10.1038/s42255-021-00392-w
 - Iverson et al. (1996), estrone quinone/GSH chemistry. https://doi.org/10.1021/tx950178c
 - Zhang et al. (2009), genistein and estrone quinone chemistry. https://doi.org/10.1021/ja806478b
 - Bai & Zhu (2009), recombinant human COMT kinetics, Table 2. https://pmc.ncbi.nlm.nih.gov/articles/PMC4417470/
