@@ -84,3 +84,14 @@ Tests cover measured half-life recovery, analytic branching ratios, nonnegative 
 - Chandrasena et al. (2008), limitations of NQO1/GST detoxification assumptions. https://doi.org/10.1021/tx8000797
 
 This is a curated, non-exhaustive research and educational tool—not medical advice, a safe-dose calculator, or a claim that all compounds reproduce Timblin’s macrophage results.
+
+## GitHub hosting
+
+The app is a self-contained repository, including the UI package under `vendor/` and all precomputed chemical structures. Upload/push this directory as its own GitHub repository; no Devin services are needed to build or host it elsewhere.
+
+- `Checks` runs the automated tests, structure validation and build on pushes and pull requests.
+- To publish on GitHub Pages, choose **Settings → Pages → Source → GitHub Actions**, then run **Actions → Deploy GitHub Pages → Run workflow** on the default branch. Deployment is manual so pushing source does not silently publish a website.
+- The relative Vite base supports both a domain root and a repository subpath. Query-string navigation needs no server rewrite.
+- GitHub Pages from a private repository requires an eligible GitHub plan. A private source repository does not automatically make a Pages website private; review the site's visibility before enabling it.
+
+The Devin-hosted version is separate from GitHub Pages. It wakes this managing session on visits; archiving or ending the session takes that hosted version offline.
