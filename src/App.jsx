@@ -341,6 +341,7 @@ export default function App() {
             setTab={setTab}
             onCollection={(c) => {
               setCollection(c);
+              if (!c.members.includes(selected)) setSelected(c.featured);
               setSearch("");
               setFamily("All molecules");
               setTab("molecules");
