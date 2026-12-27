@@ -61,6 +61,14 @@ Only the quinone disappearance half-life is anchored to an experiment in that sa
 
 Not modeled: explicit radicals/ROS, cofactor depletion, transport, DNA repair, receptor binding, gene regulation, cell populations, human exposure or disease risk. A decrease in free quinone is **not** synonymous with detoxification. The half-life band only varies the reported half-life; it is not a model confidence interval.
 
+## Normal modes
+
+Each molecule page has a **Normal modes** panel: all 3N−6 vibrations with wavenumber (cm⁻¹), frequency (THz) and period (fs), a clickable stick spectrum, and an animation of the selected mode.
+
+The modes come from `scripts/build_modes.py`: a finite-difference Hessian of the MMFF94s force field at the shipped conformer, mass-weighted, with translations and rotations projected out. They are classical harmonic estimates for an isolated molecule. They are not measured IR or Raman bands, not quantum-chemical frequencies, and carry no intensities; expect errors of tens to hundreds of cm⁻¹. The animation is slowed about 10¹³-fold with exaggerated amplitude.
+
+Regenerate with `.venv/bin/python scripts/build_modes.py` after rebuilding structures.
+
 ## Validation
 
 ```sh
