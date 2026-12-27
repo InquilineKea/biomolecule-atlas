@@ -2,7 +2,7 @@
   --bg: #f5f7fa;
   --surface: #fff;
   --text: #223247;
-  --text-muted: #69798b;
+  --text-muted: #56667a;
   --border: #e0e6ed;
   --accent: #2469a7;
   --accent-fg: #fff;
@@ -21,7 +21,7 @@
   --bg-page: 245 247 250;
   --bg-primary: 255 255 255;
   --text-primary: 34 50 71;
-  --text-secondary: 105 121 139;
+  --text-secondary: 86 102 122;
   color-scheme: light;
   font-family: var(--font);
   font-size: 13px;
@@ -1978,4 +1978,31 @@ footer {
   .collection-image img {
     height: 150px;
   }
+}
+/* The UI kit follows the system theme by setting html.dark; every app token needs a dark value. */
+html.dark {
+  --bg: #121820;
+  --surface: #1a222d;
+  --text: #e8eef5;
+  --text-muted: #a3b1c2;
+  --border: #303c4b;
+  --accent: #7db8f0;
+  --accent-fg: #0d1620;
+  --light-blue: #1d2e42;
+  --light-amber: #33291a;
+  --amber: #e3b566;
+  --green: #6fcfb4;
+  --navy: #0b1118;
+  color-scheme: dark;
+}
+html.dark body {
+  background: var(--bg);
+  color: var(--text);
+}
+html.dark img[src$=".svg"] {
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
+html.dark .chart-wrap text {
+  fill: var(--text-muted);
 }
