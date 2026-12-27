@@ -1,0 +1,126 @@
+import React from "react";
+import { Button } from "@devin/ds-kit";
+import {
+  ArrowRight,
+  Atom,
+  GitBranch,
+  ChartNoAxesCombined,
+  BookOpen,
+} from "lucide-react";
+import { collections } from "./data/collections";
+export default function Overview({
+  molecules,
+  onSelect,
+  setTab,
+  onCollection,
+}) {
+  const byId = Object.fromEntries(molecules.map((m) => [m.id, m]));
+  return (
+    <div className="content-page atlas-home">
+      <section className="atlas-intro">
+        <div>
+          <p className="eyebrow">A growing molecular biology workbench</p>
+          <h1>Biomolecule atlas</h1>
+          <p className="atlas-deck">
+            Explore structures. Follow transformations.
+            <br />
+            Keep the evidence in view.
+          </p>
+          <p>
+            Start with steroids, sterols, environmental molecules and redox
+            intermediates. Each collection connects zoomable molecular
+            structures to chemistry, biological context and source-qualified
+            measurements.
+          </p>
+          <div className="button-row">
+            <Button
+              variant="primary-accent"
+              onClick={() => setTab("molecules")}
+            >
+              <Atom size={16} />
+              Open molecular library
+            </Button>
+            <Button variant="secondary" onClick={() => setTab("chemistry")}>
+              <GitBranch size={16} />
+              Follow a pathway
+            </Button>
+          </div>
+        </div>
+        <button className="atlas-feature" onClick={() => onSelect("chol")}>
+          <img src="structures/chol.svg" alt="Cholesterol skeletal structure" />
+          <small>ONE SCAFFOLD, MANY BIOLOGICAL ROLES</small>
+          <strong>
+            Start with cholesterol <ArrowRight size={16} />
+          </strong>
+          <span>Steroid hormones · membranes · bile acids</span>
+        </button>
+      </section>
+      <div className="section-heading">
+        <div>
+          <h2>Explore a molecular collection</h2>
+          <p>
+            Collections can overlap. Structure, pathway and biological function
+            are separate dimensions.
+          </p>
+        </div>
+        <span className="muted">{molecules.length} curated structures</span>
+      </div>
+      <div className="collection-grid">
+        {collections.map((c) => (
+          <section className="panel collection-card" key={c.id}>
+            <button
+              className="collection-image"
+              onClick={() => onSelect(c.featured)}
+              aria-label={"Inspect " + byId[c.featured].name}
+            >
+              <img
+                src={"structures/" + c.featured + ".svg"}
+                alt={byId[c.featured].name + " structure"}
+              />
+            </button>
+            <small>{c.members.length} compounds</small>
+            <h2>{c.title}</h2>
+            <p>{c.description}</p>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onCollection(c)}
+            >
+              Explore collection <ArrowRight size={14} />
+            </Button>
+          </section>
+        ))}
+      </div>
+      <section className="guided-entry">
+        <div>
+          <p className="eyebrow">Measurements and mechanisms</p>
+          <h3>Numbers with their experimental context.</h3>
+          <p>
+            Inspect measured constants separately from derived quantities and
+            sandbox assumptions. Timblin’s work is a focused macrophage case
+            study, not a model for every biomolecule.
+          </p>
+        </div>
+        <div className="button-row">
+          <Button variant="secondary" onClick={() => setTab("kinetics")}>
+            <ChartNoAxesCombined size={15} />
+            Kinetic workbench
+          </Button>
+          <Button variant="ghost" onClick={() => setTab("evidence")}>
+            <BookOpen size={15} />
+            Evidence & methods
+          </Button>
+        </div>
+      </section>
+      <div className="callout">
+        <Atom size={18} />
+        <p>
+          <strong>Built to grow, with clear limits.</strong> This release covers
+          small molecules. Protein structures, nucleic acids, complexes and
+          macromolecular dynamics are not yet included. Collections and source
+          records can be extended without renaming the atlas.
+        </p>
+      </div>
+    </div>
+  );
+}

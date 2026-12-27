@@ -1,0 +1,141 @@
+import React from "react";
+import { Button } from "@devin/ds-kit";
+import { ArrowRight, BookOpen, Info } from "lucide-react";
+import { findings, sources } from "./data/evidence";
+import { SourceLink } from "./Kinetics";
+export default function Evidence({ onSelect }) {
+  return (
+    <div className="content-page evidence-page">
+      <div className="page-heading">
+        <div>
+          <p className="eyebrow">Sources, methods and interpretation</p>
+          <h1>Evidence & methods</h1>
+          <p>
+            Current coverage: steroid biochemistry, redox chemistry and a
+            focused Timblin macrophage case study. Evidence is not transferred
+            across unrelated molecular families.
+          </p>
+        </div>
+        <BookOpen className="muted" size={32} />
+      </div>
+      <section className="paper-hero">
+        <small>PRIMARY STUDY · NATURE METABOLISM · 2021</small>
+        <h2>
+          Mitohormesis reprogrammes macrophage metabolism to enforce tolerance
+        </h2>
+        <p>
+          Greg A. Timblin and colleagues. Studied in macrophage cultures and
+          mouse models; not a complete kinetic reconstruction and not clinical
+          dosing evidence.
+        </p>
+        <SourceLink id="timblin" />
+      </section>
+      <div className="mechanism-strip">
+        {[
+          "Hydroxyestrogen redox / electrophile chemistry",
+          "Mitochondrial stress and adaptation",
+          "Less oxidative metabolism / acetyl-CoA support",
+          "Less histone acetylation and inflammatory transcription",
+        ].map((x, i) => (
+          <React.Fragment key={x}>
+            <div>
+              <small>0{i + 1}</small>
+              <span>{x}</span>
+            </div>
+            {i < 3 && <ArrowRight size={18} />}
+          </React.Fragment>
+        ))}
+      </div>
+      <div className="findings-grid">
+        {findings.map((f, i) => (
+          <section className="panel" key={f.title}>
+            <div className="finding-number">
+              0{i + 1}
+              <span>{f.tag}</span>
+            </div>
+            <h2>{f.title}</h2>
+            <p>{f.text}</p>
+            <small className="muted">{f.location}</small>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onSelect(f.molecule)}
+            >
+              Explore related chemistry <ArrowRight size={14} />
+            </Button>
+          </section>
+        ))}
+      </div>
+      <div className="callout warning">
+        <Info size={19} />
+        <p>
+          <strong>Keep the benefit–hazard distinction visible.</strong> The same
+          electrophilic chemistry that changes inflammatory signaling can form
+          DNA and protein adducts. A shorter quinone lifetime, a natural origin,
+          or NRF2 induction does not establish safety.
+        </p>
+      </div>
+      <section className="panel">
+        <h2>What this explorer does—and does not—model</h2>
+        <div className="scope-grid">
+          <div>
+            <h3>Included</h3>
+            <p>
+              Stereochemically specified molecular graphs, generated 3D
+              conformers, 2D diagrams, estrogen redox / conjugation pathways,
+              source-qualified chemical and enzyme kinetics, and a reduced
+              scaffold-conserving competition model.
+            </p>
+          </div>
+          <div>
+            <h3>Deliberately not inferred</h3>
+            <p>
+              Human safe doses, cancer incidence, receptor potency rankings
+              across incompatible assays, unmeasured rate constants,
+              compound-specific macrophage outcomes, quantum energies, solvent
+              dynamics and binding poses.
+            </p>
+          </div>
+          <div>
+            <h3>Structure boundaries</h3>
+            <p>
+              One computed conformer per molecule—not a conformational ensemble
+              or experiment. Neutral forms are used where specified;
+              pH-dependent protonation, tautomers and reactive radical
+              intermediates are not exhaustively enumerated. Atom indices are
+              not steroid carbon numbering.
+            </p>
+          </div>
+          <div>
+            <h3>Coverage boundaries</h3>
+            <p>
+              A curated starting library, not “all” estrogen or steroid
+              chemistry. Missing experimental constants and unmodeled reactions
+              are explicit. Xenoestrogen is an exposure/function category, not a
+              common chemical mechanism.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2 className="sources-title">Source library</h2>
+        <div className="source-grid">
+          {Object.entries(sources).map(([id, s]) => (
+            <article key={id} className="source-card">
+              <small>{s.kind}</small>
+              <h3>
+                <a href={s.url} target="_blank" rel="noreferrer">
+                  {s.title} ↗
+                </a>
+              </h3>
+              <span>
+                {s.author} · {s.year}
+              </span>
+              <p>{s.detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

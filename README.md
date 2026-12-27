@@ -1,2 +1,111 @@
-# biomolecule-atlas
-Extensible molecular chemistry explorer with 3D structures, steroid pathways, redox chemistry and sourced kinetics. Private source repository; replaces the earlier estrogen-atlas suggestion.
+# Biomolecule atlas
+
+An extensible molecular chemistry explorer organized into collections: steroid hormones, sterols and related biomolecules, redox intermediates, and environmental/plant molecules. The current release covers small molecules, not proteins, nucleic acids or complexes. The biological narrative is grounded in Greg A. Timblin and colleagues’ macrophage mitohormesis research; the numerical model is deliberately not a fitted macrophage model.
+
+## Run
+
+Requires Node.js 20 or newer. Precomputed structures are included; Python is not needed to use or build the app.
+
+```sh
+npm ci
+npm run dev
+```
+
+The development server uses port 5173. To serve the production build:
+
+```sh
+npm run build
+npm start
+```
+
+The production preview uses port 4173. The `dist/` directory can also be served by any static web host. No API keys, backend, remote structure requests or service workers are required at runtime. Source links open external research pages. Live interactive 3D requires WebGL; the app also provides 2D structures and SDF downloads.
+
+## Explore
+
+- **Molecule library:** 53 compounds, searchable by name, abbreviation, formula and PubChem CID; family filters and side-by-side comparison.
+- **3D structures:** rotate by dragging, zoom by scrolling/pinching or using the buttons, switch representations, show hydrogens or atom labels, highlight functional groups, and select two atoms to measure their computed distance.
+- **Reaction maps:** estrogen hydroxylation, quinone formation, reduction, methylation, conjugation and adduction; steroidogenesis and related scaffold pathways.
+- **Kinetics:** 18 source-qualified records—quinone half-lives and derived disappearance rates, COMT Km/Vmax, and CYP17A1 Km/kcat. Adjustable quinone-fate and COMT assay visualizations, CSV export and parameter export.
+- **Timblin & evidence:** primary findings, competing interpretations, experimental boundaries and a linked source library.
+
+State links use `?tab=molecules&molecule=e2`; the default landing tab is `overview`, followed by `chemistry`, `kinetics` and `evidence`.
+
+## Data provenance
+
+PubChem isomeric SMILES identify the parent compounds. RDKit ETKDGv3 generates six conformers using a fixed seed; the lowest-energy converged MMFF94s conformer is exported. These are computed geometries, not experimental structures, binding poses, quantum-chemical calculations or conformational ensembles. Generated atom indices are not steroid carbon numbering. Aromatic bonds use single sticks in 3D; explicit bond orders and stereochemistry are available in 2D/SDF.
+
+The five ortho-quinone graphs are derived from the source-identified catechol precursors by an explicit oxidation transformation. Their PubChem links identify the **precursor**, not an experimentally isolated quinone geometry. Neutral forms and stereochemistry-specific identities are documented per molecule. Commercial nonylphenol mixtures are represented only by the explicitly identified linear isomer.
+
+Source-qualified kinetic values live in `src/data/evidence.js`; molecule records live in `src/data/molecules.json`. Each rate record includes units, assay context, interpretation and a source URL. Reported uncertainties are retained where available. COMT table values have no uncertainty in the source table. CYP17A1 values are wild-type assay values, not those of the structural A105L mutant. Missing substrate-specific constants are not filled from another molecule.
+
+### Regenerate and validate structures
+
+Python 3.11+ and the pinned dependencies are required only for this optional step:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/build_structures.py --extended
+npm run validate:structures
+```
+
+Regeneration calls the public PubChem PUG REST API and caches identity records under ignored `research/pubchem/`. Network access is needed on the first run. Omitting `--extended` intentionally produces only the initial 34-compound estrogen/xenoestrogen library; the shipped app and tests expect the full 53-compound library.
+
+The validator checks formula, molecular weight, InChIKey, SDF graph, finite coordinates, bond lengths, SVG presence, functional groups, and independently assigns stereochemistry from the 3D coordinates to compare with the source molecular graph. These checks do not constitute experimental verification of geometry or biological activity.
+
+## Kinetic model
+
+The reduced system conserves equivalents of one quinone/catechol scaffold across six pools: quinone, catechol, methylated pool, GSH adduct, other adduct, and other products. A constant transition matrix is integrated by uniformization with scaling/squaring. GSH and other nucleophile concentrations are fixed reservoirs; bimolecular constants use molar concentrations and seconds.
+
+Only the quinone disappearance half-life is anchored to an experiment in that sandbox. All optional reduction, reoxidation, methylation and nucleophile-capture constants are explicitly **assumed**. COMT measurements are a separate enzyme-assay view and are not silently used as first-order rates in the quinone model. CYP17A1 records are reference data, not a calibrated steroid-network simulation.
+
+Not modeled: explicit radicals/ROS, cofactor depletion, transport, DNA repair, receptor binding, gene regulation, cell populations, human exposure or disease risk. A decrease in free quinone is **not** synonymous with detoxification. The half-life band only varies the reported half-life; it is not a model confidence interval.
+
+## Normal modes
+
+Each molecule page has a **Normal modes** panel: all 3N−6 vibrations with wavenumber (cm⁻¹), frequency (THz) and period (fs), a clickable stick spectrum, and an animation of the selected mode.
+
+The modes come from `scripts/build_modes.py`: a finite-difference Hessian of the MMFF94s force field at the shipped conformer, mass-weighted, with translations and rotations projected out. They are classical harmonic estimates for an isolated molecule. They are not measured IR or Raman bands, not quantum-chemical frequencies, and carry no intensities; expect errors of tens to hundreds of cm⁻¹. The animation is slowed about 10¹³-fold with exaggerated amplitude.
+
+Very soft torsions whose curvature falls below the finite-difference resolution (under 20 cm⁻¹ and not positive) are omitted and counted as unresolved in the mode file; this affects only long flexible chains.
+
+Regenerate with `.venv/bin/python scripts/build_modes.py` after rebuilding structures.
+
+## Validation
+
+```sh
+npm test
+npm run validate:structures
+npm run build
+```
+
+Tests cover measured half-life recovery, analytic branching ratios, nonnegative trajectories, mass conservation across extreme supported inputs, sampling-interval independence, unit conversions, input rejection, source/data consistency, asset presence, library filtering, and server-side rendering of every section and molecule detail view. These are shell-run numerical/data checks, not a full browser end-to-end suite.
+
+## Principal sources
+
+- Timblin et al. (2021), *Mitohormesis reprogrammes macrophage metabolism to enforce tolerance*. https://doi.org/10.1038/s42255-021-00392-w
+- Iverson et al. (1996), estrone quinone/GSH chemistry. https://doi.org/10.1021/tx950178c
+- Zhang et al. (2009), genistein and estrone quinone chemistry. https://doi.org/10.1021/ja806478b
+- Bai & Zhu (2009), recombinant human COMT kinetics, Table 2. https://pmc.ncbi.nlm.nih.gov/articles/PMC4417470/
+- Petrunak et al. (2014), CYP17A1 kinetics, Table 2. https://doi.org/10.1074/jbc.M114.610998
+- Miller & Auchus (2011), human steroidogenesis. https://pmc.ncbi.nlm.nih.gov/articles/PMC3365799/
+- Bolton & Thatcher (2008), estrogen quinone mechanisms. https://doi.org/10.1021/tx700191p
+- Gaikwad et al. (2007), NQO1-catalyzed reduction. https://pmc.ncbi.nlm.nih.gov/articles/PMC2064005/
+- Chandrasena et al. (2008), limitations of NQO1/GST detoxification assumptions. https://doi.org/10.1021/tx8000797
+
+This is a curated, non-exhaustive research and educational tool—not medical advice, a safe-dose calculator, or a claim that all compounds reproduce Timblin’s macrophage results.
+
+## GitHub hosting
+
+The app is a self-contained repository, including the UI package under `vendor/` and all precomputed chemical structures. Upload/push this directory as its own GitHub repository; no Devin services are needed to build or host it elsewhere.
+
+- `Checks` runs the automated tests, structure validation and build on pushes and pull requests.
+- To publish on GitHub Pages, choose **Settings → Pages → Source → GitHub Actions**, then run **Actions → Deploy GitHub Pages → Run workflow** on the default branch. Deployment is manual so pushing source does not silently publish a website.
+- The relative Vite base supports both a domain root and a repository subpath. Query-string navigation needs no server rewrite.
+- GitHub Pages from a private repository requires an eligible GitHub plan. A private source repository does not automatically make a Pages website private; review the site's visibility before enabling it.
+
+The Devin-hosted version is separate from GitHub Pages. It wakes this managing session on visits; archiving or ending the session takes that hosted version offline.
+
+## Extending the atlas
+
+Add small-molecule identities in `scripts/catalog.py`, regenerate structures with `--extended`, and register related collections in `src/data/collections.js`. Keep each measured parameter tied to its own source, substrate and conditions. Update structural/data validation when expanding the catalog. Protein/nucleic-acid support should add a separate structure schema and viewer adapter rather than pretending that an RDKit small-molecule conformer represents a macromolecular complex.
