@@ -271,11 +271,17 @@ export default function App() {
   }, [selected, compareId]);
   const onSelect = (id) => {
     if (molecules.some((m) => m.id === id)) {
+      if (!filtered.some((m) => m.id === id)) {
+        setSearch("");
+        setFamily("All molecules");
+        setCollection(null);
+      }
       setSelected(id);
       setTab("molecules");
     }
   };
   useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
     const url = new URL(window.location.href);
     url.searchParams.set("tab", tab);
     url.searchParams.set("molecule", selected);

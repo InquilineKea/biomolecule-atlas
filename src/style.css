@@ -1998,6 +1998,7 @@ html.dark {
   color-scheme: dark;
 }
 html.dark body {
+  --bg-accent-primary: 37 99 235;
   background: var(--bg);
   color: var(--text);
 }
@@ -2007,4 +2008,8 @@ html.dark img[src$=".svg"] {
 }
 html.dark .chart-wrap text {
   fill: var(--text-muted);
+}
+
+body:not(.dark) {
+  --bg-accent-primary: 36 105 167;
 }
