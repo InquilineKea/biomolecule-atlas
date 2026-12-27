@@ -491,7 +491,11 @@ export default function Kinetics({ onSelect }) {
               <Button
                 variant="secondary"
                 onClick={() =>
-                  setParams({ ...defaultParams, time: params.time })
+                  setParams({
+                        ...defaultParams,
+                        initial: params.initial,
+                        time: params.time,
+                      })
                 }
               >
                 <RotateCcw size={14} />
@@ -583,7 +587,11 @@ export default function Kinetics({ onSelect }) {
                     variant="secondary"
                     size="sm"
                     onClick={() =>
-                      setParams({ ...defaultParams, time: params.time })
+                      setParams({
+                        ...defaultParams,
+                        initial: params.initial,
+                        time: params.time,
+                      })
                     }
                   >
                     Decay alone
@@ -594,6 +602,7 @@ export default function Kinetics({ onSelect }) {
                     onClick={() =>
                       setParams({
                         ...defaultParams,
+                        initial: params.initial,
                         time: params.time,
                         kGSH: 100,
                         gsh: 1,
@@ -608,6 +617,7 @@ export default function Kinetics({ onSelect }) {
                     onClick={() =>
                       setParams({
                         ...defaultParams,
+                        initial: params.initial,
                         time: params.time,
                         kRed: 0.01,
                         kOx: 0.005,
