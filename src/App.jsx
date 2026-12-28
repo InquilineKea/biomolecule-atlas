@@ -728,6 +728,7 @@ export default function App() {
         </main>
       )}
       <footer>
+        <a href="library/">Molecule catalog &amp; methods (text)</a>
         <span>
           Research & education · not medical advice · curated, non-exhaustive
           chemistry
