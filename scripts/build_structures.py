@@ -80,6 +80,6 @@ def main():
   data=export(row,product,{'kind':'Derived graph / computed conformer','parent':parent,'parentCid':base['provenance']['cid'],'url':base['provenance']['url'],'transformation':'Catechol -> ortho-quinone; remove 2 H, replace two C–OH by C=O, dearomatize ring. No other atom or stereocenter changed.'})
   data['sources']=['zhang' if id=='cgenq' else 'bolton','timblin']; result.append(data)
   print('OK',id,data['formula'],flush=True)
- (ROOT/'src'/'data'/'molecules.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
+ (ROOT/'src'/'data'/'molecules.core.json').write_text(json.dumps(result,ensure_ascii=False,separators=(',',':'))+'\n')
  print('Exported',len(result),'molecules',flush=True)
 if __name__=='__main__':main()

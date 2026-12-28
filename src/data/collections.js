@@ -77,4 +77,35 @@ export const collections = [
       "op",
     ],
   },
+  {
+    id: "quinones",
+    title: "Quinones & redox cycling",
+    description:
+      "Benzo-, naphtho- and anthraquinones, ubiquinone and vitamin K with their reduced forms. One- and two-electron reduction, thiol addition and oxygen chemistry.",
+    featured: "bq14",
+    families: ["Benzoquinones", "Naphthoquinones", "Anthraquinones", "Biological quinones", "Reduced precursors", "Biogenic intermediates"],
+  },
+  {
+    id: "dopamine",
+    title: "Dopamine oxidation & metabolism",
+    description:
+      "Dopamine, DOPAL, DOPAC and their quinones, aminochrome and thiol conjugates. Formal chemistry with sourced rates; not a measure of flux in neurons.",
+    featured: "dopamine",
+    families: ["Dopamine metabolism"],
+    include: ["dopamine", "dopac", "daq", "dopacq", "da-sq", "dopac-sq", "dopal-sq"],
+  },
+  {
+    id: "radicals",
+    title: "Semiquinone radicals",
+    description:
+      "One-electron intermediates between quinone and hydroquinone, with open-shell DFT geometries, spin populations and vibrations where the calculation passed its checks.",
+    featured: "bq-sq",
+    families: ["Semiquinone radicals"],
+  },
 ];
+
+// Family-defined collections get their member list from the catalog.
+export const resolveCollections = (molecules) =>
+  collections.map((c) =>
+    c.members ? c : { ...c, members: molecules.filter((m) => c.families.includes(m.family) || c.include?.includes(m.id)).map((m) => m.id) },
+  );

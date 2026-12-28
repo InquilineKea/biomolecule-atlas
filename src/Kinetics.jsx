@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Button, Input, Switch } from "@devin/ds-kit";
 import { Download, Info, RotateCcw } from "lucide-react";
 import {
-  sources,
+  allSources as sources,
   kineticConstants,
   decayRows,
   comtRows,

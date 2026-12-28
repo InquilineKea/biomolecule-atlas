@@ -7,7 +7,7 @@ import {
   ChartNoAxesCombined,
   BookOpen,
 } from "lucide-react";
-import { collections } from "./data/collections";
+import { resolveCollections } from "./data/collections";
 export default function Overview({
   molecules,
   onSelect,
@@ -15,6 +15,7 @@ export default function Overview({
   onCollection,
 }) {
   const byId = Object.fromEntries(molecules.map((m) => [m.id, m]));
+  const collections = resolveCollections(molecules);
   return (
     <div className="content-page atlas-home">
       <section className="atlas-intro">
@@ -27,8 +28,8 @@ export default function Overview({
             Keep the evidence in view.
           </p>
           <p>
-            Start with steroids, sterols, environmental molecules and redox
-            intermediates. Each collection connects zoomable molecular
+            Steroids, sterols, environmental molecules, quinones, dopamine
+            metabolites and semiquinone radicals in one library. Each collection connects zoomable molecular
             structures to chemistry, biological context and source-qualified
             measurements.
           </p>

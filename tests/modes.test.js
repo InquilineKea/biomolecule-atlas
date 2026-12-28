@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const molecules = JSON.parse(
-  fs.readFileSync(new URL("../src/data/molecules.json", import.meta.url)),
+  fs.readFileSync(new URL("../src/data/molecules.core.json", import.meta.url)),
 );
 test("every molecule has 3N-6 finite, positive, sorted, mass-centred normal modes", () => {
   for (const m of molecules) {

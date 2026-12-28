@@ -332,3 +332,8 @@ export const findings = [
     molecule: "4oh-e1",
   },
 ];
+
+// Redox library records live in evidence.quinone.js; these are the combined views.
+import * as quinoneEvidence from "./evidence.quinone.js";
+export const allSources = { ...quinoneEvidence.sources, ...sources };
+export const { redoxPotentials, referenceRows, pairs } = quinoneEvidence;

@@ -4,7 +4,7 @@ import json, math
 from rdkit import Chem
 from rdkit.Chem import Descriptors, rdMolDescriptors
 ROOT=Path(__file__).resolve().parents[1]
-data=json.loads((ROOT/'src/data/molecules.json').read_text())
+data=json.loads((ROOT/'src/data/molecules.core.json').read_text())
 expected={'e2':('C18H24O2',5757),'e1':('C18H22O2',5870),'e1q23':('C18H20O3',None),'e1q34':('C18H20O3',None),'e2q23':('C18H22O3',None),'e2q34':('C18H22O3',None),'cgenq':('C15H8O6',None),'test':('C19H28O2',6013),'chol':('C27H46O',5997),'cortisol':('C21H30O5',5754)}
 assert len({m['id'] for m in data})==len(data)
 for m in data:

@@ -4,7 +4,7 @@ import { createServer } from "vite";
 import React from "react";
 import { renderToString } from "react-dom/server";
 
-test("all app sections and all 53 molecule detail views render without exceptions", async () => {
+test("all app sections and every molecule detail view render without exceptions", async () => {
   const server = await createServer({
     server: { middlewareMode: true },
     appType: "custom",
@@ -12,7 +12,7 @@ test("all app sections and all 53 molecule detail views render without exception
   try {
     const { default: App } = await server.ssrLoadModule("/src/App.jsx");
     const { default: molecules } = await server.ssrLoadModule(
-      "/src/data/molecules.json",
+      "/src/data/molecules.core.json",
     );
     for (const tab of [
       "overview",

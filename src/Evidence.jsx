@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@devin/ds-kit";
 import { ArrowRight, BookOpen, Info } from "lucide-react";
-import { findings, sources } from "./data/evidence";
+import { findings, allSources as sources } from "./data/evidence";
 import { SourceLink } from "./Kinetics";
 export default function Evidence({ onSelect }) {
   return (
@@ -116,6 +116,70 @@ export default function Evidence({ onSelect }) {
             </p>
           </div>
         </div>
+      </section>
+      <section className="panel">
+        <h2>How to read the evidence labels</h2>
+        <div className="scope-grid">
+          <div>
+            <h3>Measured</h3>
+            <p>
+              Reported by a primary study for that compound under the listed
+              conditions, with the reported error where given.
+            </p>
+          </div>
+          <div>
+            <h3>Derived</h3>
+            <p>
+              Calculated here from a reported value, for example k = ln(2) / t½,
+              assuming apparent first-order behavior.
+            </p>
+          </div>
+          <div>
+            <h3>Review value</h3>
+            <p>
+              Quoted from a review or compilation rather than re-extracted from
+              the original measurement.
+            </p>
+          </div>
+          <div>
+            <h3>Approximate / estimated</h3>
+            <p>
+              Order-of-magnitude summaries or pH-scaling estimates. They are not
+              fitted constants.
+            </p>
+          </div>
+          <div>
+            <h3>Assumed</h3>
+            <p>
+              Every adjustable competing rate in the kinetics sandbox. These are
+              inputs you choose, not data.
+            </p>
+          </div>
+          <div>
+            <h3>Not inferred</h3>
+            <p>
+              Safe doses, disease risk, cellular ROS output, rates for compounds
+              without their own measurement, binding poses and quantum-chemical
+              energies.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>Quinone, dopamine and radical structures</h2>
+        <p>
+          One computed RDKit ETKDG/MMFF94s conformer per molecule, not an
+          experimental geometry or conformational ensemble. Quinones without
+          their own database record are graph transformations of the identified
+          catechol precursor. Coenzyme Q10 and the vitamin K side chains are
+          flexible; the displayed shape is one of many. Semiquinone
+          radical anions whose open-shell DFT calculation passed every check
+          show that optimized gas-phase geometry, per-atom spin populations and
+          DFT vibrations; the others stay on the parent quinone's coordinates
+          without normal modes. Dopamine-family molecules are
+          drawn neutral; protonation states and tautomers are not enumerated. The library is
+          curated and non-exhaustive.
+        </p>
       </section>
       <section>
         <h2 className="sources-title">Source library</h2>
