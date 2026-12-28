@@ -258,7 +258,7 @@ export default function Viewer({ molecule, compact = false }) {
     linkedMode = !compact && molecule.normalModesAvailable !== false && readParam("mode") !== null,
     [surface, setSurface] = useState(() => (!compact && dft[molecule.id]?.density?.hasSurfaces && SURFACES[readParam("surface")] ? readParam("surface") : "none")),
     [surfData, setSurfData] = useState(null),
-    [vibSource, setVibSource] = useState("ff"),
+    [vibSource, setVibSource] = useState(linkedMode && dft[molecule.id]?.closed?.accepted && readParam("freq") === "dft" ? "dft" : "ff"),
     [altPos, setAltPos] = useState(null),
     [spin, setSpin] = useState(false),
     [spinColorOn, setSpinColorOn] = useState(false),
@@ -283,8 +283,8 @@ export default function Viewer({ molecule, compact = false }) {
     [altPos, molecule],
   );
   useEffect(() => {
-    if (!compact) writeParams({ mode: vibOpen ? vibIndex + 1 : null, surface: surface === "none" ? null : surface });
-  }, [vibOpen, vibIndex, surface]);
+    if (!compact) writeParams({ mode: vibOpen ? vibIndex + 1 : null, freq: vibOpen && vibSource === "dft" ? "dft" : null, surface: surface === "none" ? null : surface });
+  }, [vibOpen, vibIndex, vibSource, surface]);
   useEffect(() => {
     if (mode !== "3d") return;
     let renderer, raf, controls, observer, scene;

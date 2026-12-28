@@ -291,7 +291,7 @@ export default function App() {
   }, [selected, compareId]);
   // mode and surface belong to one molecule: clear them before the next viewer mounts and reads the URL.
   const pick = (id) => {
-    if (id !== selected) writeParams({ mode: null, surface: null });
+    if (id !== selected) writeParams({ mode: null, freq: null, surface: null });
     setSelected(id);
   };
   const onSelect = (id, viaMap = false) => {
@@ -320,7 +320,7 @@ export default function App() {
       path: tab === "chemistry" && pathSel ? `${pathSel.type}:${pathSel.id}` : null,
       hide: tab === "chemistry" ? pathView.hidden.join(",") : null,
       trace: tab === "chemistry" ? pathView.trace : null,
-      ...(tab === "molecules" && !compare ? {} : { mode: null, surface: null }),
+      ...(tab === "molecules" && !compare ? {} : { mode: null, freq: null, surface: null }),
       ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null, chart: null, view: null }),
     });
   }, [tab, compare, compareId, pathSel, pathView, workspace]);

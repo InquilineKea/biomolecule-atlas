@@ -132,7 +132,7 @@ macrophage cysteine-profiling arrow (Timblin et al.) is drawn only from 4-hydrox
 ## Shareable links and exports
 
 The query string holds the view: `tab`, `molecule`, `workspace`, `compare`, `mode` (normal mode
-number), `surface` (`spin` or `somo`), `path` (`node:<id>` or `reaction:<id>`), `trace`, `hide`
+number), `freq` (`dft` when the DFT frequency source is selected), `surface` (`spin` or `somo`), `path` (`node:<id>` or `reaction:<id>`), `trace`, `hide`
 (pathway branches) `cond` (condition-explorer inputs that differ from the defaults) `chart` (its sensitivity range and species shown) and `view` (the redox kinetics sub-view).
 "Copy link to this view" copies it. The molecule page exports the 3D view (PNG), the mode table
 (JSON) and the whole-molecule chord (WAV); the condition explorer exports its run as CSV.
