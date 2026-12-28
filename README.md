@@ -102,7 +102,12 @@ This is a curated, non-exhaustive research and educational tool—not medical ad
 The app is a self-contained repository, including the UI package under `vendor/` and all precomputed chemical structures. Upload/push this directory as its own GitHub repository; no Devin services are needed to build or host it elsewhere.
 
 - `Checks` runs the automated tests, structure validation and build on pushes and pull requests.
-- To publish on GitHub Pages, choose **Settings → Pages → Source → GitHub Actions**, then run **Actions → Deploy GitHub Pages → Run workflow** on the default branch. Deployment is manual so pushing source does not silently publish a website.
+- To publish on GitHub Pages, choose **Settings → Pages → Source → GitHub Actions**, then run **Actions → Deploy GitHub Pages → Run workflow** on the default branch. Deployment is manual so pushing source does not silently publish a website. To redeploy automatically on every push to `main`, also add the repository variable `PAGES_ENABLED` = `true` (Settings → Secrets and variables → Actions → Variables); without it, pushes skip the deployment.
+
+## Shared data contract
+
+`shared/chem-schema.js` is kept byte-identical in Biomolecule atlas and Quinone atlas and pinned by SHA-256 in `shared/chem-schema.sha256`; `npm test` validates every molecule, source, reference constant and reaction record against it. See `shared/README.md`.
+
 - The relative Vite base supports both a domain root and a repository subpath. Query-string navigation needs no server rewrite.
 - GitHub Pages from a private repository requires an eligible GitHub plan. A private source repository does not automatically make a Pages website private; review the site's visibility before enabling it.
 
