@@ -97,11 +97,11 @@ export const reactionEndpoints = {
 // Canvas layout in abstract grid units (x → right, y → down).
 export const layout = {
   ...steroidLayout,
-  ldopa: [0, 2], dopamine: [1, 2], "3mt": [1, 0], hva: [3, 0], dopal: [2, 1], dopac: [3, 1], dopet: [3, 2],
+  ldopa: [0, 2], dopamine: [1, 2], "3mt": [1, 0], hva: [3, 0], dopal: [2, 1], dopac: [3, 1.5], dopet: [3, 2.4],
   "dopa-q": [0, 4], dopachrome: [0, 5.2],
   "da-sq": [1.5, 3.3], daq: [2.5, 3.3], leuco: [3.5, 3.3], amino: [4.5, 3.3], dhi: [5.5, 3.3], iq: [6.5, 3.3], pigment: [7.5, 4.3],
   "amino-sq": [4.5, 2.1], gsda: [2.5, 5.5], cysda: [4, 5.5],
-  "dopal-sq": [4.3, 1], "dopal-q": [5.6, 1], "dopal-h": [4.3, 0], "dopal-qh": [5.6, 0], dopacq: [4.3, -1], protein: [7, 0.5],
+  "dopal-sq": [4.3, 0.6], "dopal-q": [5.6, 0.6], "dopal-h": [4.3, 0], "dopal-qh": [5.6, 0], dopacq: [4.3, -1], protein: [7.6, 1.3],
   "bq-sq": [0, 7.2], bq14: [1.5, 7.2], thioether: [3, 7.2], "duro-sq": [4.5, 7.2], duro: [6, 7.2],
 };
 

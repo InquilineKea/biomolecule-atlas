@@ -171,3 +171,20 @@ test("cross-domain map joins steroid, estrogen and redox chemistry on one canvas
   const spots = Object.values(layout).map((p) => p.join());
   assert.equal(new Set(spots).size, spots.length);
 });
+
+test("no pathway arrow passes through an unrelated node box", () => {
+  const CX = 200, CY = 118, W = 150, H = 54; // PathwayCanvas cell and box size
+  const hits = [];
+  for (const r of reactions) {
+    const [x1, y1] = [layout[r.from][0] * CX, layout[r.from][1] * CY], [x2, y2] = [layout[r.to][0] * CX, layout[r.to][1] * CY];
+    for (const [id, p] of Object.entries(layout)) {
+      if (id === r.from || id === r.to) continue;
+      const bx = p[0] * CX, by = p[1] * CY;
+      for (let t = 0; t <= 1; t += 0.005) {
+        const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+        if (Math.abs(x - bx) < W / 2 && Math.abs(y - by) < H / 2) { hits.push(`${r.id} crosses ${id}`); break; }
+      }
+    }
+  }
+  assert.deepEqual(hits, []);
+});
