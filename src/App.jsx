@@ -289,6 +289,11 @@ export default function App() {
     if (selected === compareId)
       setCompareId(selected === "e2" ? "4oh-e1" : "e2");
   }, [selected, compareId]);
+  // mode and surface belong to one molecule: clear them before the next viewer mounts and reads the URL.
+  const pick = (id) => {
+    if (id !== selected) writeParams({ mode: null, surface: null });
+    setSelected(id);
+  };
   const onSelect = (id, viaMap = false) => {
     const target = molecules.find((m) => m.id === id);
     if (!target) return;
@@ -298,7 +303,7 @@ export default function App() {
       setFamily("All molecules");
     if (!filterMolecules([target], search, "All molecules").length)
       setSearch("");
-    setSelected(id);
+    pick(id);
     setFromMap(viaMap === true);
     setTab("molecules");
   };
@@ -316,7 +321,7 @@ export default function App() {
       hide: tab === "chemistry" ? pathView.hidden.join(",") : null,
       trace: tab === "chemistry" ? pathView.trace : null,
       ...(tab === "molecules" && !compare ? {} : { mode: null, surface: null }),
-      ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null }),
+      ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null, chart: null }),
     });
   }, [tab, compare, compareId, pathSel, pathView, workspace]);
   const copyLink = () =>
@@ -396,7 +401,7 @@ export default function App() {
             setTab={setTab}
             onCollection={(c) => {
               setCollection(c);
-              if (!c.members.includes(selected)) setSelected(c.featured);
+              if (!c.members.includes(selected)) pick(c.featured);
               setSearch("");
               setFamily("All molecules");
               setTab("molecules");
@@ -459,7 +464,7 @@ export default function App() {
               {filtered.map((x) => (
                 <button
                   key={x.id}
-                  onClick={() => setSelected(x.id)}
+                  onClick={() => pick(x.id)}
                   className={
                     "compound " + (selected === x.id ? "selected" : "")
                   }
