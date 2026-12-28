@@ -13,8 +13,12 @@ import {
   Info,
   X,
 } from "lucide-react";
-import molecules from "./data/molecules.json";
-import { sources, kineticConstants } from "./data/evidence";
+import molecules from "./data/catalog";
+import { allSources as sources, kineticConstants, redoxPotentials, referenceRows, pairs } from "./data/evidence";
+import { scaffoldLinks } from "./data/pathways";
+import Compare from "./Compare";
+import QuinoneKinetics, { RateTable as QuinoneRateTable } from "./quinone/Kinetics";
+import QuinoneChemistry from "./quinone/Chemistry";
 import Viewer from "./Viewer";
 import Kinetics, { RateTable, SourceLink } from "./Kinetics";
 import Chemistry from "./Chemistry";
@@ -28,15 +32,7 @@ const tabs = [
   ["kinetics", "Kinetics", ChartNoAxesCombined],
   ["evidence", "Evidence & methods", BookOpen],
 ];
-const families = [
-  "All molecules",
-  "Estrogens",
-  "Catechols",
-  "Quinones",
-  "Xenoestrogens",
-  "Other steroids",
-  "Sterols & relatives",
-];
+const families = ["All molecules", ...new Set(molecules.map((m) => m.family))];
 import { filterMolecules } from "./library";
 
 function Formula({ text }) {
@@ -56,7 +52,7 @@ function Related({ molecule, onSelect }) {
       : id.includes("e2") || id === "e2"
         ? "e2"
         : null;
-  const related = base
+  let related = base
     ? [
         base,
         "2oh-" + base,
@@ -69,6 +65,11 @@ function Related({ molecule, onSelect }) {
     : id.includes("gen")
       ? ["gen", "cgen", "cgenq"].filter((x) => x !== id)
       : [];
+  const linked = [...pairs, ...scaffoldLinks]
+    .filter((p) => p.includes(id))
+    .flat()
+    .filter((x) => x !== id);
+  related = [...new Set([...related, ...linked])];
   return related.length ? (
     <section className="related">
       <h3>Follow this scaffold</h3>
@@ -93,7 +94,8 @@ function Properties({ molecule: m }) {
     <div className="properties-grid">
       {[
         ["Molar mass", m.mw + " g/mol"],
-        ["Computed logP", m.logP],
+        ["Computed logP", m.logP ?? "not computed"],
+        ...(m.radicalElectrons ? [["Formal charge / unpaired e⁻", "−1 / 1"]] : []),
         ["Polar surface", m.tpsa + " Å²"],
         ["H-bond donors / acceptors", m.hbd + " / " + m.hba],
         ["Ring count", m.rings],
@@ -118,7 +120,7 @@ function Provenance({ molecule: m }) {
         <dd>
           <a href={m.provenance.url} target="_blank" rel="noreferrer">
             PubChem CID {m.provenance.cid || m.provenance.parentCid}{" "}
-            {m.provenance.parent ? "(catechol precursor)" : ""} ↗
+            {m.provenance.parent ? (m.radicalElectrons ? "(parent quinone)" : "(catechol precursor)") : ""} ↗
           </a>
         </dd>
         {m.provenance.transformation && (
@@ -165,7 +167,7 @@ function MoleculeDetails({ molecule: m, onSelect, setTab }) {
           className={section === "rates" ? "active" : ""}
           onClick={() => setSection("rates")}
         >
-          Kinetic evidence
+          {m.atlas === "quinone" ? "Reference values" : "Kinetic evidence"}
         </button>
         <button
           className={section === "source" ? "active" : ""}
@@ -188,7 +190,7 @@ function MoleculeDetails({ molecule: m, onSelect, setTab }) {
           </div>
         </>
       ) : section === "rates" ? (
-        <RateTable molecule={m} />
+        m.atlas === "quinone" ? <QuinoneRateTable molecule={m} /> : <RateTable molecule={m} />
       ) : (
         <Provenance molecule={m} />
       )}
@@ -212,7 +214,7 @@ function CompareTable({ a, b }) {
             {[
               ["Formula", a.formula, b.formula],
               ["Molar mass (g/mol)", a.mw, b.mw],
-              ["Computed logP", a.logP, b.logP],
+              ["Computed logP", a.logP ?? "—", b.logP ?? "—"],
               ["TPSA (Å²)", a.tpsa, b.tpsa],
               [
                 "H-bond donors / acceptors",
@@ -231,7 +233,7 @@ function CompareTable({ a, b }) {
           </tbody>
         </table>
       </div>
-      <p>Computed descriptors do not determine endocrine potency or safety.</p>
+      <p>Computed descriptors do not determine reactivity, endocrine potency or safety.</p>
     </section>
   );
 }
@@ -251,7 +253,12 @@ export default function App() {
     [family, setFamily] = useState("All molecules"),
     [collection, setCollection] = useState(null),
     [compare, setCompare] = useState(false),
-    [compareId, setCompareId] = useState("4oh-e1");
+    [compareId, setCompareId] = useState("4oh-e1"),
+    [pathSel, setPathSel] = useState(null),
+    [fromMap, setFromMap] = useState(false),
+    [workspace, setWorkspace] = useState(
+      query.get("workspace") === "redox" ? "redox" : "steroids",
+    );
   const m = molecules.find((x) => x.id === selected),
     comparison = molecules.find((x) => x.id === compareId),
     filtered = useMemo(
@@ -269,7 +276,7 @@ export default function App() {
     if (selected === compareId)
       setCompareId(selected === "e2" ? "4oh-e1" : "e2");
   }, [selected, compareId]);
-  const onSelect = (id) => {
+  const onSelect = (id, viaMap = false) => {
     const target = molecules.find((m) => m.id === id);
     if (!target) return;
     // Drop only the filters that would hide the target from the list.
@@ -279,6 +286,7 @@ export default function App() {
     if (!filterMolecules([target], search, "All molecules").length)
       setSearch("");
     setSelected(id);
+    setFromMap(viaMap === true);
     setTab("molecules");
   };
   useEffect(() => {
@@ -286,11 +294,12 @@ export default function App() {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", tab);
     url.searchParams.set("molecule", selected);
+    url.searchParams.set("workspace", workspace);
     window.history.replaceState({}, "", url);
     document.title =
       (tab === "molecules" ? m.name : tabs.find(([id]) => id === tab)[1]) +
       " · Biomolecule atlas";
-  }, [tab, selected]);
+  }, [tab, selected, workspace]);
   return (
     <TooltipProvider>
       <header className="app-header">
@@ -314,7 +323,7 @@ export default function App() {
             download(
               "biomolecule-atlas-data.json",
               JSON.stringify(
-                { version: 1, molecules, kineticConstants, sources },
+                { version: 2, molecules, kineticConstants, redoxKinetics: referenceRows, redoxPotentials, sources },
                 null,
                 2,
               ),
@@ -452,6 +461,26 @@ export default function App() {
             </div>
           </aside>
           <div className="molecule-content">
+            {fromMap && (
+              <Button
+                className="back-to-map"
+                size="sm"
+                variant="secondary"
+                onClick={() => {
+                  setWorkspace("redox");
+                  setTab("chemistry");
+                  setTimeout(
+                    () =>
+                      document
+                        .querySelector(".path-workspace")
+                        ?.scrollIntoView?.({ block: "start" }),
+                    0,
+                  );
+                }}
+              >
+                ← Back to pathway map
+              </Button>
+            )}
             <div className="molecule-heading">
               <div>
                 <p className="eyebrow">
@@ -475,7 +504,7 @@ export default function App() {
                 </Button>
                 <a
                   className="button-link"
-                  href={`structures/${m.id}.sdf`}
+                  href={`${m.quantum ? "radicals" : "structures"}/${m.id}.sdf`}
                   download
                 >
                   <Download size={15} />
@@ -487,8 +516,8 @@ export default function App() {
               <>
                 <div className="compare-heading">
                   <span>
-                    Independent viewers · matching axes are not a structural
-                    alignment
+                    Linked viewers · matched scaffolds are superimposed where a
+                    mapping exists
                   </span>
                   <label>
                     Compare with
@@ -507,14 +536,7 @@ export default function App() {
                     </select>
                   </label>
                 </div>
-                <div className="compare-viewers">
-                  <Viewer key={m.id} molecule={m} compact />
-                  <Viewer
-                    key={comparison.id + "-compare"}
-                    molecule={comparison}
-                    compact
-                  />
-                </div>
+                <Compare key={m.id + comparison.id} left={m} right={comparison} />
                 <CompareTable a={m} b={comparison} />
               </>
             ) : (
@@ -536,13 +558,13 @@ export default function App() {
                   )}
                   <div className="rule" />
                   <h3>
-                    {m.family === "Quinones"
+                    {Boolean(m.provenance.parent)
                       ? "Reactive intermediate"
                       : "Identity, not a binding pose"}
                   </h3>
                   <p>
-                    {m.family === "Quinones"
-                      ? "This quinone graph is derived from its identified catechol precursor. The displayed conformer does not establish its lifetime in a cell."
+                    {Boolean(m.provenance.parent)
+                      ? m.radicalElectrons ? "This radical graph is derived from its parent quinone by adding one electron. The displayed geometry does not establish its lifetime in a cell." : "This quinone graph is derived from its identified catechol precursor. The displayed conformer does not establish its lifetime in a cell."
                       : "Coordinates are computed from a stereochemically specified molecular graph. No receptor, membrane or solvent is modeled."}
                   </p>
                   <a
@@ -559,7 +581,14 @@ export default function App() {
                 </aside>
               </div>
             )}
-            <MoleculeDetails molecule={m} onSelect={onSelect} setTab={setTab} />
+            <MoleculeDetails
+              molecule={m}
+              onSelect={onSelect}
+              setTab={(t) => {
+                setWorkspace(m.atlas === "quinone" ? "redox" : "steroids");
+                setTab(t);
+              }}
+            />
             <section className="guided-entry">
               <div>
                 <p className="eyebrow">
@@ -595,10 +624,40 @@ export default function App() {
         </main>
       ) : (
         <main>
+          {tab !== "evidence" && (
+            <div className="workspace-switch" role="group" aria-label="Chemistry area">
+              {[
+                ["steroids", "Steroids & estrogens"],
+                ["redox", "Quinones, dopamine & radicals"],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  className={workspace === id ? "active" : ""}
+                  aria-pressed={workspace === id}
+                  onClick={() => setWorkspace(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
           {tab === "kinetics" ? (
-            <Kinetics onSelect={onSelect} />
+            workspace === "redox" ? (
+              <QuinoneKinetics onSelect={onSelect} />
+            ) : (
+              <Kinetics onSelect={onSelect} />
+            )
           ) : tab === "chemistry" ? (
-            <Chemistry molecules={molecules} onSelect={onSelect} />
+            workspace === "redox" ? (
+              <QuinoneChemistry
+                molecules={molecules}
+                onSelect={onSelect}
+                selection={pathSel}
+                setSelection={setPathSel}
+              />
+            ) : (
+              <Chemistry molecules={molecules} onSelect={onSelect} />
+            )
           ) : (
             <Evidence onSelect={onSelect} />
           )}

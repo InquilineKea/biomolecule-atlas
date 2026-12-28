@@ -22,7 +22,7 @@ The production preview uses port 4173. The `dist/` directory can also be served 
 
 ## Explore
 
-- **Molecule library:** 53 compounds, searchable by name, abbreviation, formula and PubChem CID; family filters and side-by-side comparison.
+- **Molecule library:** 100 compounds (53 steroid, sterol, estrogen and exposure records plus the 57-record quinone, dopamine and semiquinone library; 10 shared ids keep one record), searchable by name, abbreviation, formula and PubChem CID; family filters and side-by-side comparison.
 - **3D structures:** rotate by dragging, zoom by scrolling/pinching or using the buttons, switch representations, show hydrogens or atom labels, highlight functional groups, and select two atoms to measure their computed distance.
 - **Reaction maps:** estrogen hydroxylation, quinone formation, reduction, methylation, conjugation and adduction; steroidogenesis and related scaffold pathways.
 - **Kinetics:** 18 source-qualified records—quinone half-lives and derived disappearance rates, COMT Km/Vmax, and CYP17A1 Km/kcat. Adjustable quinone-fate and COMT assay visualizations, CSV export and parameter export.
@@ -49,7 +49,7 @@ python3 -m venv .venv
 npm run validate:structures
 ```
 
-Regeneration calls the public PubChem PUG REST API and caches identity records under ignored `research/pubchem/`. Network access is needed on the first run. Omitting `--extended` intentionally produces only the initial 34-compound estrogen/xenoestrogen library; the shipped app and tests expect the full 53-compound library.
+Regeneration calls the public PubChem PUG REST API and caches identity records under ignored `research/pubchem/`. Network access is needed on the first run. Omitting `--extended` intentionally produces only the initial 34-compound estrogen/xenoestrogen library; the shipped app and tests expect the full 53-compound core library (`src/data/molecules.core.json`).
 
 The validator checks formula, molecular weight, InChIKey, SDF graph, finite coordinates, bond lengths, SVG presence, functional groups, and independently assigns stereochemistry from the 3D coordinates to compare with the source molecular graph. These checks do not constitute experimental verification of geometry or biological activity.
 
@@ -116,3 +116,7 @@ The Devin-hosted version is separate from GitHub Pages. It wakes this managing s
 ## Extending the atlas
 
 Add small-molecule identities in `scripts/catalog.py`, regenerate structures with `--extended`, and register related collections in `src/data/collections.js`. Keep each measured parameter tied to its own source, substrate and conditions. Update structural/data validation when expanding the catalog. Protein/nucleic-acid support should add a separate structure schema and viewer adapter rather than pretending that an RDKit small-molecule conformer represents a macromolecular complex.
+
+## Combined redox workspace
+
+Quinone atlas is folded into this app. `src/data/catalog.js` merges `molecules.core.json` and `molecules.quinone.json` (core records win for the 10 shared ids; source lists are unioned) and applies accepted open-shell DFT results from `radicals.json`. Redox UI lives in `src/quinone/` (pathway canvas, reaction evidence, condition explorer) with its records in `src/data/evidence.quinone.js`, `reactions.js` and `pathways.js`; its build scripts are in `scripts/quinone/`. **Reaction maps** and **Kinetics** have a switch between the steroid/estrogen and the quinone/dopamine/radical workspaces.

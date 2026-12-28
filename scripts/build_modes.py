@@ -79,7 +79,7 @@ def modes(mol):
 
 
 def main():
-    data = json.loads((ROOT / "src/data/molecules.json").read_text())
+    data = json.loads((ROOT / "src/data/molecules.core.json").read_text())
     outdir = ROOT / "public/modes"
     outdir.mkdir(exist_ok=True)
     only = set(sys.argv[1:])

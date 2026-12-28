@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { validateDataset } from "../shared/chem-schema.js";
 import { sources, kineticConstants } from "../src/data/evidence.js";
 
-const molecules = JSON.parse(readFileSync(new URL("../src/data/molecules.json", import.meta.url)));
+const molecules = JSON.parse(readFileSync(new URL("../src/data/molecules.core.json", import.meta.url)));
 
 test("shared contract matches its pinned hash", () => {
   const hash = createHash("sha256").update(readFileSync(new URL("../shared/chem-schema.js", import.meta.url))).digest("hex");

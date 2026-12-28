@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { sources, kineticConstants, findings } from "../src/data/evidence.js";
 import { filterMolecules } from "../src/library.js";
 const molecules = JSON.parse(
-  fs.readFileSync(new URL("../src/data/molecules.json", import.meta.url)),
+  fs.readFileSync(new URL("../src/data/molecules.core.json", import.meta.url)),
 );
 test("all 53 curated molecules have unique IDs, finite coordinates, bonds, identity, and files", () => {
   assert.equal(molecules.length, 53);
