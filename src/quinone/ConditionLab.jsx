@@ -53,7 +53,7 @@ function LogChart({ rows, band, show }) {
   const every = Math.max(1, Math.ceil(decades.length / (narrow ? 5 : 12)));
   return (
     <div className="chart-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Concentration of each species against time on a logarithmic time axis">
+      <svg viewBox={`0 0 ${W} ${H}`} className={narrow ? "narrow" : ""} role="img" aria-label="Concentration of each species against time on a logarithmic time axis">
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={y(top * f)} y2={y(top * f)} className="grid-line" />
@@ -90,7 +90,7 @@ export default function ConditionLab() {
   useEffect(() => writeParams({ cond: encodeDiff(c, START) || null }), [c]);
   const chart0 = useMemo(() => {
     const d = decodeDiff(readParam("chart"), CHART);
-    const show = /^[0-9]+$/.test(d.show) ? [...new Set([...d.show].map(Number))].filter((i) => i < speciesNames.length).sort() : [0, 1, 5, 6];
+    const show = d.show === "" ? [] : /^[0-9]+$/.test(d.show) ? [...new Set([...d.show].map(Number))].filter((i) => i < speciesNames.length).sort() : [0, 1, 5, 6];
     return { factor: Math.min(10, Math.max(1.1, d.factor)), band: d.band !== 0, show };
   }, []);
   const [factor, setFactor] = useState(chart0.factor);

@@ -184,6 +184,65 @@
    "modeCount": 0
   }
  },
+ "da-sq": {
+  "density": {
+   "method": "UKS PBE0/def2-SVPD, density fitting, gas phase",
+   "charge": -1,
+   "multiplicity": 2,
+   "accepted": true,
+   "scfConverged": true,
+   "wavefunctionStable": true,
+   "spinSquare": 0.7632475383402735,
+   "energyHartree": -514.5693966358285,
+   "hardware": "GPU (gpu4pyscf, NVIDIA T4)",
+   "spinPopulation": [
+    0.0552,
+    0.2512,
+    0.0593,
+    0.2388,
+    0.1298,
+    0.106,
+    0.0515,
+    0.1305,
+    -0.0162,
+    0.0018,
+    0.0008,
+    0.0023,
+    -0.0192,
+    0.0052,
+    -0.0021,
+    0.0071,
+    0.0021,
+    -0.0044,
+    0.0002,
+    0
+   ],
+   "elements": [
+    "C",
+    "O",
+    "C",
+    "O",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "N",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H"
+   ],
+   "hasSurfaces": true,
+   "modeCount": 0
+  }
+ },
  "dopal-sq": {
   "density": {
    "method": "UKS PBE0/def2-SVPD, density fitting, gas phase",

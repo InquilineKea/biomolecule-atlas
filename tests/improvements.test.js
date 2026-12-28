@@ -14,6 +14,7 @@ test("shareable condition links round-trip and ignore unknown or malformed keys"
   const s = { scaffold: "duro", o2: 50, pH: 7.4 };
   assert.deepEqual(decodeDiff(encodeDiff(s, d), d), s);
   assert.deepEqual(decodeDiff("o2=abc,evil=1,pH", d), d);
+  assert.equal(decodeDiff(encodeDiff({ show: "" }, { show: "0156" }), { show: "0156" }).show, "");
   assert.deepEqual(parseSelection("reaction:scc"), { type: "reaction", id: "scc" });
   assert.equal(parseSelection("javascript:alert(1)"), null);
   assert.equal(parseSelection(null), null);

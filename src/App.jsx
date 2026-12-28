@@ -321,7 +321,7 @@ export default function App() {
       hide: tab === "chemistry" ? pathView.hidden.join(",") : null,
       trace: tab === "chemistry" ? pathView.trace : null,
       ...(tab === "molecules" && !compare ? {} : { mode: null, surface: null }),
-      ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null, chart: null }),
+      ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null, chart: null, view: null }),
     });
   }, [tab, compare, compareId, pathSel, pathView, workspace]);
   const copyLink = () =>
