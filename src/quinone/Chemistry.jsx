@@ -3,7 +3,6 @@ import { ArrowRight, Info, GitBranch } from "lucide-react";
 import { SourceLink } from "./Kinetics";
 import { pairs } from "../data/evidence.quinone";
 import { semiquinoneTriads, dopamineBranches } from "../data/pathways";
-import PathwayCanvas from "./PathwayCanvas";
 const reactions = [
   [
     "Two-electron oxidation",
@@ -66,7 +65,7 @@ const reactions = [
     "nqo",
   ],
 ];
-export default function Chemistry({ molecules, onSelect, selection, setSelection }) {
+export default function Chemistry({ molecules, onSelect, map }) {
   const byId = Object.fromEntries(molecules.map((m) => [m.id, m]));
   const Node = ({ id }) => (
     <button
@@ -157,19 +156,15 @@ export default function Chemistry({ molecules, onSelect, selection, setSelection
         </div>
       </section>
       <section className="panel">
-        <h2>Dopamine metabolism and quinone pathways</h2>
+        <h2>Cross-domain pathway map: dopamine, quinones and radicals</h2>
         <p>
-          Drag to pan, scroll or pinch to zoom. Select a molecule for its
+          The same map as in the steroid area, opened on the dopamine and quinone region; zoom out or press
+          the fit button to reach the steroid and estrogen branches. Drag to pan, scroll or pinch to zoom. Select a molecule for its
           structure, or an arrow for that reaction's evidence, conditions and
           rate constant. Dashed boxes are heterogeneous products without a
           single structure.
         </p>
-        <PathwayCanvas
-          molecules={molecules}
-          selection={selection}
-          setSelection={setSelection}
-          onOpen={(id) => onSelect(id, true)}
-        />
+        {map}
         <details className="branch-notes">
           <summary>Branch notes</summary>
           {dopamineBranches.map((b) => (

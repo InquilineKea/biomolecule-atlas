@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { Button, Switch } from "@devin/ds-kit";
@@ -16,7 +16,42 @@ import {
   VolumeX,
   ListMusic,
   Music,
+  Download,
+  ImageDown,
 } from "lucide-react";
+import dft from "./data/dft.json";
+import spectra from "./data/spectra.json";
+import { download } from "./utils";
+import { readParam, writeParams } from "./urlState";
+
+// 16-bit mono PCM WAV from samples in [-1, 1].
+export function wavBlob(samples, rate) {
+  const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+  const text = (o, t) => [...t].forEach((c, i) => view.setUint8(o + i, c.charCodeAt(0)));
+  text(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true); text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  text(36, "data"); view.setUint32(40, samples.length * 2, true);
+  samples.forEach((x, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+  return new Blob([view], { type: "audio/wav" });
+}
+// Surfaces belong to the geometry on screen: the gas-phase single point, or the water result when that is shown.
+const surfaceKind = (m) => (m.quantum?.solvent ? "water" : "density");
+const SURFACES = { spin: ["spinDensity", "Spin density"], somo: ["somo", "Highest occupied α orbital (SOMO)"] };
+const oxygenSpin = (elements, pops) => elements.reduce((sum, el, i) => sum + (el === "O" ? pops[i] : 0), 0);
+
+// Computed results for the same radical in different model environments, side by side.
+export function environmentRows(molecule) {
+  const d = dft[molecule.id] || {}, rows = [];
+  const q = molecule.quantum;
+  if (molecule.radicalElectrons)
+    rows.push(q && !q.solvent
+      ? { label: "Radical anion, gas phase", ...q, elements: molecule.atoms.map((a) => a.element) }
+      : { label: "Radical anion, gas phase", accepted: false, note: "Not accepted: the optimization kept an imaginary mode, so the gas-phase geometry is not used." });
+  if (d.water) rows.push({ label: "Radical anion, implicit water", ...d.water });
+  if (d.neutral) rows.push({ label: "Neutral radical (O-protonated), implicit water", ...d.neutral });
+  return rows.length > 1 ? rows : [];
+}
 export const elementColors = {
   C: "#a6bed5",
   O: "#ff736e",
@@ -219,17 +254,22 @@ export default function Viewer({ molecule, compact = false }) {
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [style, setStyle] = useState("ballstick"),
-    [hydrogens, setHydrogens] = useState(false),
+    [hydrogens, setHydrogens] = useState(!compact && molecule.normalModesAvailable !== false && readParam("mode") !== null),
     [labels, setLabels] = useState(false),
     [highlight, setHighlight] = useState("none"),
+    linkedMode = !compact && molecule.normalModesAvailable !== false && readParam("mode") !== null,
+    [surface, setSurface] = useState(() => (!compact && dft[molecule.id]?.[surfaceKind(molecule)]?.hasSurfaces && SURFACES[readParam("surface")] ? readParam("surface") : "none")),
+    [surfData, setSurfData] = useState(null),
+    [vibSource, setVibSource] = useState(linkedMode && dft[molecule.id]?.closed?.accepted && readParam("freq") === "dft" ? "dft" : "ff"),
+    [altPos, setAltPos] = useState(null),
     [spin, setSpin] = useState(false),
     [spinColorOn, setSpinColorOn] = useState(false),
     [picked, setPicked] = useState([]),
     [mode, setMode] = useState("3d"),
-    [vibOpen, setVibOpen] = useState(false),
+    [vibOpen, setVibOpen] = useState(linkedMode),
     [vibData, setVibData] = useState(null),
     [vibError, setVibError] = useState(""),
-    [vibIndex, setVibIndex] = useState(0),
+    [vibIndex, setVibIndex] = useState(linkedMode ? Math.max(0, (parseInt(readParam("mode"), 10) || 1) - 1) : 0),
     [vibPlay, setVibPlay] = useState(true),
     [vibAmp, setVibAmp] = useState(0.35),
     [sound, setSound] = useState(false),
@@ -237,6 +277,16 @@ export default function Viewer({ molecule, compact = false }) {
     [audioError, setAudioError] = useState(""),
     audio = useRef(null),
     vib = useRef(null);
+  const dftModes = dft[molecule.id]?.closed?.accepted ? dft[molecule.id].closed : null;
+  const measured = spectra[molecule.id];
+  // Atoms at the geometry that belongs to the selected frequency source.
+  const shown = useMemo(
+    () => (altPos ? { ...molecule, atoms: molecule.atoms.map((a, i) => ({ ...a, pos: altPos[i] })) } : molecule),
+    [altPos, molecule],
+  );
+  useEffect(() => {
+    if (!compact) writeParams({ mode: vibOpen ? vibIndex + 1 : null, freq: vibOpen && vibSource === "dft" ? "dft" : null, surface: surface === "none" ? null : surface });
+  }, [vibOpen, vibIndex, vibSource, surface]);
   useEffect(() => {
     if (mode !== "3d") return;
     let renderer, raf, controls, observer, scene;
@@ -270,6 +320,8 @@ export default function Viewer({ molecule, compact = false }) {
       scene.add(fill);
       const group = new THREE.Group();
       scene.add(group);
+      const surfGroup = new THREE.Group();
+      scene.add(surfGroup);
       const fit = () => {
         const w = element.clientWidth,
           h = element.clientHeight;
@@ -305,9 +357,9 @@ export default function Viewer({ molecule, compact = false }) {
         camera.position.copy(controls.target).add(offset);
         controls.update();
       };
-      engine.current = { renderer, camera, controls, group, reset, zoom };
+      engine.current = { renderer, camera, controls, group, surfGroup, scene, reset, zoom };
       buildMolecule(
-        molecule,
+        shown,
         group,
         { style, hydrogens, labels, highlight, spinColor: spinColorOn },
         setPicked,
@@ -345,6 +397,7 @@ export default function Viewer({ molecule, compact = false }) {
         raf = requestAnimationFrame(animate);
         controls.update();
         const v = vib.current;
+        surfGroup.visible = !v;
         if (v) {
           const now = performance.now() / 1000;
           if (v.play) v.phase += 2 * Math.PI * v.hz * (now - (v.last ?? now));
@@ -378,26 +431,65 @@ export default function Viewer({ molecule, compact = false }) {
   useEffect(() => {
     if (engine.current)
       buildMolecule(
-        molecule,
+        shown,
         engine.current.group,
         { style, hydrogens, labels, highlight, spinColor: spinColorOn },
         setPicked,
       );
-  }, [style, hydrogens, labels, highlight, spinColorOn]);
+  }, [style, hydrogens, labels, highlight, spinColorOn, shown]);
+  useEffect(() => {
+    if (surface === "none" || surfData) return;
+    let live = true;
+    fetch(`${import.meta.env.BASE_URL}dft/${surfaceKind(molecule)}/${molecule.id}.json`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((j) => live && setSurfData(j))
+      .catch(() => live && (setNotice("Surface data could not be loaded."), setSurface("none")));
+    return () => {
+      live = false;
+    };
+  }, [surface]);
+  const surfaceInfo = surface !== "none" && surfData?.surfaces?.[SURFACES[surface][0]];
+  useEffect(() => {
+    const e = engine.current;
+    if (!e) return;
+    disposeObject(e.surfGroup);
+    if (!surfaceInfo) return;
+    const c = [0, 1, 2].map((k) => molecule.atoms.reduce((sum, a) => sum + a.pos[k], 0) / molecule.atoms.length);
+    for (const [key, color] of [["pos", "#f08a3c"], ["neg", "#4d8fe0"]]) {
+      if (!surfaceInfo[key]) continue;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(surfaceInfo[key].v), 3));
+      g.setIndex(surfaceInfo[key].f);
+      g.translate(-c[0], -c[1], -c[2]);
+      g.computeVertexNormals();
+      e.surfGroup.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, roughness: 0.7 })));
+    }
+  }, [surfaceInfo, mode]);
+  const savePng = () => {
+    const e = engine.current;
+    if (!e) return;
+    e.renderer.render(e.scene, e.camera); // read back in the same frame; the buffer is not preserved
+    e.renderer.domElement.toBlob((b) => b && download(`${molecule.id}-3d.png`, b, "image/png"));
+  };
   useEffect(() => {
     if (engine.current) engine.current.controls.autoRotate = spin;
   }, [spin, molecule.id, mode]);
   useEffect(() => {
     if (!vibOpen || vibData) return;
     let live = true;
-    fetch(`${import.meta.env.BASE_URL}${molecule.modesPath || "modes"}/${molecule.id}.json`)
+    fetch(`${import.meta.env.BASE_URL}${vibSource === "dft" ? "dft/closed" : molecule.modesPath || "modes"}/${molecule.id}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((j) => live && setVibData(j))
+      .then((j) => {
+        if (!live) return;
+        setVibIndex((i) => Math.min(i, j.modes.length - 1));
+        if (vibSource === "dft") setAltPos(j.positions);
+        setVibData(j);
+      })
       .catch(() => live && setVibError("Mode data could not be loaded."));
     return () => {
       live = false;
     };
-  }, [vibOpen, molecule.id]);
+  }, [vibOpen, molecule.id, vibSource]);
   const current = vibData?.modes[vibIndex];
   useEffect(() => {
     vib.current =
@@ -509,6 +601,47 @@ export default function Viewer({ molecule, compact = false }) {
       setAudioError("Audio is unavailable in this browser.");
     }
   };
+  const chordModes = () => vibData.modes.filter((x) => audibleHz(x.cm) >= 30 && audibleHz(x.cm) <= 8000);
+  const saveModes = () =>
+    download(
+      `${molecule.id}-normal-modes.json`,
+      JSON.stringify({
+        molecule: molecule.id, name: molecule.name, method: vibData.method,
+        note: "Computed harmonic estimate for one conformer (" + (molecule.quantum?.solvent ? "implicit water, no explicit solvent molecules" : "isolated molecule") + "); not a measured IR or Raman spectrum. d = per-atom displacement (x, y, z), scaled so the largest atom moves 1. Audio pitch = wavenumber × " + AUDIO_HZ_PER_CM + " Hz per cm⁻¹.",
+        elements: molecule.atoms.map((a) => a.element), positionsAngstrom: shown.atoms.map((a) => a.pos),
+        modes: vibData.modes.map((x, i) => ({ index: i + 1, wavenumberCm: x.cm, thz: +modeFacts(x.cm).thz.toFixed(4), audioHz: audibleHz(x.cm), displacement: x.d })),
+      }, null, 1),
+      "application/json",
+    );
+  // The same chord as "Whole-molecule chord", rendered offline to a WAV file.
+  const saveChord = async () => {
+    try {
+      const Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, rate = 44100;
+      const ctx = new Off(1, Math.round(rate * 3.6), rate), heard = chordModes(), bus = ctx.createGain();
+      bus.gain.setValueAtTime(0, 0);
+      bus.gain.linearRampToValueAtTime(0.5 / Math.sqrt(heard.length || 1), 0.02);
+      bus.gain.exponentialRampToValueAtTime(0.0001, 3.5);
+      // Same master gain and limiter as live playback, so the file sounds like the button.
+      const master = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+      master.gain.value = 0.6;
+      limiter.threshold.value = -6;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      bus.connect(master).connect(limiter).connect(ctx.destination);
+      for (const x of heard) {
+        const o = ctx.createOscillator();
+        o.frequency.value = audibleHz(x.cm);
+        o.connect(bus);
+        o.start(0);
+        o.stop(3.6);
+      }
+      const buffer = await ctx.startRendering();
+      const samples = buffer.getChannelData(0), peak = samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      download(`${molecule.id}-chord.wav`, wavBlob(peak > 0.98 ? samples.map((x) => (x * 0.98) / peak) : samples, rate), "audio/wav");
+    } catch {
+      setAudioError("Audio export is unavailable in this browser.");
+    }
+  };
   const openVibrations = () => {
     if (vibOpen) {
       setSound(false);
@@ -520,8 +653,8 @@ export default function Viewer({ molecule, compact = false }) {
   const distance =
     picked.length === 2
       ? Math.hypot(
-          ...molecule.atoms[picked[0]].pos.map(
-            (x, i) => x - molecule.atoms[picked[1]].pos[i],
+          ...shown.atoms[picked[0]].pos.map(
+            (x, i) => x - shown.atoms[picked[1]].pos[i],
           ),
         ).toFixed(2)
       : null;
@@ -566,8 +699,8 @@ export default function Viewer({ molecule, compact = false }) {
         {mode === "3d" && (
           <>
             <div className="viewer-top-label">
-              <span>{molecule.quantum ? "OPEN-SHELL DFT GEOMETRY" : molecule.radicalElectrons ? "FORMAL RADICAL · PARENT GEOMETRY" : "COMPUTED CONFORMER"}</span>
-              <span>{molecule.quantum ? "UKS PBE0/def2-SVPD · gas phase · charge −1 · doublet" : molecule.radicalElectrons ? "charge −1 · 1 unpaired e⁻ · not optimized" : "ETKDG / MMFF94s · Å"}</span>
+              <span>{altPos ? "CLOSED-SHELL DFT GEOMETRY" : molecule.quantum ? "OPEN-SHELL DFT GEOMETRY" : molecule.radicalElectrons ? "FORMAL RADICAL · PARENT GEOMETRY" : "COMPUTED CONFORMER"}</span>
+              <span>{altPos ? "RKS PBE0/def2-SVPD · gas phase · Å" : molecule.quantum ? `UKS PBE0/def2-SVPD · ${molecule.quantum.solvent ? "implicit water" : "gas phase"} · charge −1 · doublet` : molecule.radicalElectrons ? "charge −1 · 1 unpaired e⁻ · not optimized" : "ETKDG / MMFF94s · Å"}</span>
             </div>
             <div className="zoom-controls">
               <button
@@ -668,6 +801,11 @@ export default function Viewer({ molecule, compact = false }) {
           <Switch size="sm" checked={labels} onCheckedChange={setLabels} />
           Atom labels
         </label>
+        {!compact && mode === "3d" && (
+          <button className="viewer-export" onClick={savePng}>
+            <ImageDown size={15} /> Save image (PNG)
+          </button>
+        )}
       </div>
       {!compact && molecule.quantum && (
         <div className="vib quantum">
@@ -678,13 +816,43 @@ export default function Viewer({ molecule, compact = false }) {
               Color atoms by spin population
             </label>
           </div>
+          {dft[molecule.id]?.[surfaceKind(molecule)]?.hasSurfaces && (
+            <div className="surface-row">
+              <label>
+                Electron surface
+                <select aria-label="Electron surface" value={surface} disabled={vibOpen} onChange={(e) => setSurface(e.target.value)}>
+                  <option value="none">None</option>
+                  <option value="spin">Spin density (α − β)</option>
+                  <option value="somo">Highest occupied α orbital (SOMO)</option>
+                </select>
+              </label>
+              {vibOpen && <span>Close Normal modes to show a surface: it was computed for the resting geometry only.</span>}
+              {surface !== "none" && !vibOpen && (
+                <span>
+                  {surfaceInfo ? (
+                    <>
+                      <i className="lobe pos" /> +{surfaceInfo.iso} <i className="lobe neg" /> −{surfaceInfo.iso} {surfaceInfo.unit.replace("^3", "³").replace("^-3/2", "⁻³ᐟ²")}
+                      {surface === "somo" ? " · the sign is the orbital phase, not charge" : " · orange is excess α spin, blue is excess β"}
+                    </>
+                  ) : "Loading surface…"}
+                </span>
+              )}
+            </div>
+          )}
+          {surface !== "none" && !vibOpen && (
+            <p className="surface-note">
+              Isosurface of the computed {surface === "spin" ? "spin density" : "orbital"} ({dft[molecule.id][surfaceKind(molecule)].method}; at the
+              displayed geometry, 0.35 bohr grid). The surface is one chosen contour of a continuous function: its size
+              depends on the isovalue, and it is a different quantity from the per-atom Mulliken numbers below.
+            </p>
+          )}
           <dl className="quantum-facts">
             <div><dt>Method</dt><dd>{molecule.quantum.method}</dd></div>
             <div><dt>Charge / multiplicity</dt><dd>{molecule.quantum.charge} / {molecule.quantum.multiplicity}</dd></div>
             <div><dt>SCF</dt><dd>{molecule.quantum.scfConverged ? "converged" : "not converged"} · wavefunction {molecule.quantum.wavefunctionStable ? "stable" : "unstable"}</dd></div>
             <div><dt>⟨S²⟩</dt><dd>{molecule.quantum.spinSquare.toFixed(3)} (pure doublet 0.750)</dd></div>
             <div><dt>Imaginary modes</dt><dd>{molecule.quantum.imaginaryModes} of {molecule.quantum.modeCount}</dd></div>
-            <div><dt>Shift from parent quinone</dt><dd>{molecule.quantum.shiftFromParentRmsd.toFixed(3)} Å RMS</dd></div>
+            {molecule.quantum.shiftFromParentRmsd !== undefined && <div><dt>Shift from parent quinone</dt><dd>{molecule.quantum.shiftFromParentRmsd.toFixed(3)} Å RMS</dd></div>}
           </dl>
           <div className="spin-list" aria-label="Spin population by heavy atom">
             {molecule.atoms.map((a, i) => a.element === "H" ? null : (
@@ -693,8 +861,43 @@ export default function Viewer({ molecule, compact = false }) {
           </div>
           <p>
             Per-atom numbers are Mulliken spin populations: a basis-set-dependent way of dividing one unpaired electron
-            among atoms, not a measured or continuous spin density. Isolated anion with no solvent or counter-ion, so
-            geometry and frequencies will differ from the radical in water.
+            among atoms, not a measured or continuous spin density.{" "}
+            {molecule.quantum.solvent
+              ? "Anion in a polarizable continuum standing in for water: no explicit water molecules, hydrogen bonds or counter-ion. The gas-phase optimization of this radical did not reach an accepted minimum."
+              : "Isolated anion with no solvent or counter-ion, so geometry and frequencies will differ from the radical in water."}
+          </p>
+        </div>
+      )}
+      {!compact && environmentRows(molecule).length > 0 && (
+        <div className="vib quantum">
+          <div className="vib-head">
+            <strong>Same radical in different model environments</strong>
+          </div>
+          <div className="table-scroll">
+            <table className="env-table">
+              <thead>
+                <tr><th>Model</th><th>Charge / multiplicity</th><th>⟨S²⟩</th><th>Imaginary modes</th><th>Spin on oxygen atoms</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {environmentRows(molecule).map((r) => (
+                  <tr key={r.label}>
+                    <th>{r.label}</th>
+                    <td>{r.charge !== undefined ? `${r.charge} / ${r.multiplicity}` : "—"}</td>
+                    <td>{r.spinSquare !== undefined ? r.spinSquare.toFixed(3) : "—"}</td>
+                    <td>{r.imaginaryModes !== undefined ? r.imaginaryModes + (r.imaginaryCm ? ` (${r.imaginaryCm}i cm⁻¹)` : "") : "—"}</td>
+                    <td>{r.accepted && r.spinPopulation ? oxygenSpin(r.elements, r.spinPopulation).toFixed(2) : "—"}</td>
+                    <td><span className={"badge " + (r.accepted ? "ev-primary" : "ev-review")}>{r.accepted ? "accepted minimum" : "not accepted"}</span>{r.note && <small> {r.note}</small>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            All rows: UKS PBE0/def2-SVPD, one conformer. "Implicit water" is a polarizable continuum (IEF-PCM, ε = 78.36): it
+            has no explicit water molecules, hydrogen bonds or counter-ions. The neutral radical is one tautomer, protonated on
+            the oxygen drawn with the negative charge. These rows show how the computed spin distribution responds to the
+            model; they are not pKa values, not a statement of which form predominates at a given pH, and not measurements.
+            The 3D view and vibrations above use the gas-phase anion when it was accepted, otherwise the implicit-water anion.
           </p>
         </div>
       )}
@@ -717,10 +920,29 @@ export default function Viewer({ molecule, compact = false }) {
               <Activity size={14} /> Normal modes
             </button>
             <span>
-              {molecule.atoms.length * 3 - 6} vibrations · harmonic {molecule.quantum ? "open-shell DFT" : "force-field"}{" "}
+              {molecule.atoms.length * 3 - 6} vibrations · harmonic {molecule.quantum ? "open-shell DFT" : vibSource === "dft" ? "closed-shell DFT" : "force-field"}{" "}
               estimate, not a measured spectrum
             </span>
           </div>
+          {vibOpen && dftModes && (
+            <label className="vib-source">
+              Frequencies from
+              <select
+                aria-label="Frequency source"
+                value={vibSource}
+                onChange={(e) => {
+                  setVibData(null);
+                  setVibError("");
+                  setAltPos(null);
+                  setVibSource(e.target.value);
+                }}
+              >
+                <option value="ff">Force field (MMFF94s)</option>
+                <option value="dft">DFT (PBE0/def2-SVPD, gas phase)</option>
+              </select>
+              <small>Switching also switches the displayed geometry to the one each method optimized. The SDF download stays the force-field conformer; the DFT coordinates are in Mode data (JSON).</small>
+            </label>
+          )}
           {vibOpen && vibError && <p role="alert">{vibError}</p>}
           {vibOpen && !vibData && !vibError && <p>Loading modes…</p>}
           {vibOpen && vibData && current && (
@@ -754,6 +976,13 @@ export default function Viewer({ molecule, compact = false }) {
                   />
                 ))}
               </div>
+              {measured && (
+                <div className="vib-spectrum measured" role="img" aria-label={`Measured ${measured.kind} band positions: ${measured.bands.map((b) => b.cm).join(", ")} per centimetre`}>
+                  {measured.bands.map((b) => (
+                    <i key={b.cm} style={{ left: (b.cm / 4000) * 100 + "%" }} title={`${b.cm} cm⁻¹${b.label ? " · " + b.label : ""}`} />
+                  ))}
+                </div>
+              )}
               <div className="vib-axis">
                 {[0, 1000, 2000, 3000, 4000].map((t) => (
                   <span key={t}>{t}</span>
@@ -850,6 +1079,12 @@ export default function Viewer({ molecule, compact = false }) {
                 <button onClick={playChord}>
                   <Music size={15} /> Whole-molecule chord
                 </button>
+                <button onClick={saveChord}>
+                  <Download size={15} /> Chord (WAV)
+                </button>
+                <button onClick={saveModes}>
+                  <Download size={15} /> Mode data (JSON)
+                </button>
                 <span>
                   {audibleHz(current.cm) < 30
                     ? `${audibleHz(current.cm).toFixed(1)} Hz · below hearing`
@@ -857,8 +1092,16 @@ export default function Viewer({ molecule, compact = false }) {
                 </span>
               </div>
               {audioError && <p role="alert">{audioError}</p>}
+              {measured && (
+                <p className="measured-note">
+                  <strong>Measured {measured.kind} bands</strong> (lower strip, green): {measured.bands.map((b) => `${b.cm}${b.label ? " (" + b.label + ")" : ""}`).join(", ")} cm⁻¹.{" "}
+                  {measured.conditions}. <a href={measured.url} target="_blank" rel="noreferrer">{measured.citation} ↗</a>. Measured and
+                  computed positions are different kinds of data: the computed modes are unscaled harmonic values for an
+                  isolated molecule, and no band-by-band assignment is made here.
+                </p>
+              )}
               <p>
-                {vibData.method} on the displayed {molecule.quantum ? "optimized geometry" : "conformer"}, isolated molecule.{" "}
+                {vibData.method} on the displayed {molecule.quantum || vibSource === "dft" ? "optimized geometry" : "conformer"}, {molecule.quantum?.solvent ? "in implicit water (no explicit solvent molecules)" : "isolated molecule"}.{" "}
                 {vibData.unresolved
                   ? ` ${vibData.unresolved} very soft torsion(s) fall below the numerical resolution and are omitted.`
                   : ""}

@@ -1,6 +1,7 @@
 // Reaction-level records: one object per arrow, with its own evidence.
 // A reaction's evidence is separate from the identity evidence of the molecules at its ends.
-import { sources } from "./evidence.js";
+import { allSources as sources } from "./evidence.js";
+import { steroidReactions, steroidEndpoints, steroidLayout, steroidBranches } from "./reactions.steroid.js";
 
 const NS = "Not specified in the cited source";
 const PRIMARY = "Primary study", REVIEW = "Review", FORMAL = "Formal relationship";
@@ -10,6 +11,7 @@ const cond = (temperature = NS, pH = NS, oxygen = NS) => ({ temperature, pH, oxy
 const r = (id, from, to, kind, label, change, extra, evidence) => ({ id, from, to, kind, label, change, ...extra, evidence });
 
 export const reactions = [
+  ...steroidReactions,
   // Enzymatic catabolism
   r("aadc", "ldopa", "dopamine", "enzymatic", "Decarboxylation", "− CO₂", { branch: "metabolism", enzyme: "Aromatic L-amino-acid decarboxylase (AADC)", cofactors: "Pyridoxal 5′-phosphate" },
     { source: "metabolism", type: REVIEW, basis: "Established biosynthetic step summarized in a mechanistic review.", conditions: cond(), rate: none("No kcat or Km is given in the cited review; none is assigned here."), limits: "Presence of the enzyme step says nothing about flux in a particular neuron or patient." }),
@@ -88,20 +90,23 @@ export const reactions = [
 ];
 
 export const reactionEndpoints = {
+  ...steroidEndpoints,
   thioether: { name: "Glutathionyl-hydroquinone", note: "First thiol-addition product; can be reoxidized and add again. Structure not in the library." },
 };
 
 // Canvas layout in abstract grid units (x → right, y → down).
 export const layout = {
-  ldopa: [0, 2], dopamine: [1, 2], "3mt": [1, 0], hva: [3, 0], dopal: [2, 1], dopac: [3, 1], dopet: [3, 2],
+  ...steroidLayout,
+  ldopa: [0, 2], dopamine: [1, 2], "3mt": [1, 0], hva: [3, 0], dopal: [2, 1], dopac: [3, 1.5], dopet: [3, 2.4],
   "dopa-q": [0, 4], dopachrome: [0, 5.2],
   "da-sq": [1.5, 3.3], daq: [2.5, 3.3], leuco: [3.5, 3.3], amino: [4.5, 3.3], dhi: [5.5, 3.3], iq: [6.5, 3.3], pigment: [7.5, 4.3],
   "amino-sq": [4.5, 2.1], gsda: [2.5, 5.5], cysda: [4, 5.5],
-  "dopal-sq": [4.3, 1], "dopal-q": [5.6, 1], "dopal-h": [4.3, 0], "dopal-qh": [5.6, 0], dopacq: [4.3, -1], protein: [7, 0.5],
+  "dopal-sq": [4.3, 0.6], "dopal-q": [5.6, 0.6], "dopal-h": [4.3, 0], "dopal-qh": [5.6, 0], dopacq: [4.3, -1], protein: [7.6, 1.3],
   "bq-sq": [0, 7.2], bq14: [1.5, 7.2], thioether: [3, 7.2], "duro-sq": [4.5, 7.2], duro: [6, 7.2],
 };
 
 export const branchInfo = {
+  ...steroidBranches,
   metabolism: { title: "Enzymatic catabolism", color: "green" },
   oxidation: { title: "Oxidation and cyclization", color: "accent" },
   competing: { title: "Reduction and thiol branches", color: "amber" },

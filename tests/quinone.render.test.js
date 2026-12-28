@@ -32,7 +32,7 @@ test("redox workspace and every molecule detail view in the combined catalog ren
         location: { search: `?tab=molecules&molecule=${m.id}` },
       };
       const html = renderToString(React.createElement(App));
-      assert.ok(html.includes(`${m.quantum ? "radicals" : "structures"}/${m.id}.sdf`));
+      assert.ok(html.includes(`${m.quantum ? (m.quantum.solvent ? "dft/water" : "radicals") : "structures"}/${m.id}.sdf`));
       assert.ok(html.includes(m.quantum ? "OPEN-SHELL DFT GEOMETRY" : m.radicalElectrons ? "FORMAL RADICAL" : "COMPUTED CONFORMER"));
       assert.equal(html.includes("Normal modes and sound are not available"), !!m.radicalElectrons && !m.quantum, m.id);
       assert.equal(html.includes("Open-shell calculation"), !!m.quantum, m.id);

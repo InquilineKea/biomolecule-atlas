@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "@devin/ds-kit";
 import { Download, Info } from "lucide-react";
 import { scaffolds, defaultConditions, simulateConditions, sensitivity, speciesNames } from "./conditions";
 import { chartColors } from "./Kinetics";
 import { sources, kineticConstants } from "../data/evidence.quinone";
 import { download, csv, number } from "../utils";
+import { readParam, writeParams, encodeDiff, decodeDiff } from "../urlState";
 
 const constant = Object.fromEntries(kineticConstants.map((c) => [c.id, c]));
 const sci = (v) => (v === 0 ? "0" : v >= 0.01 && v < 1e4 ? number(v) : v.toExponential(2).replace("e+", " × 10^").replace("e-", " × 10^−"));
@@ -25,8 +26,25 @@ function Slider({ label, unit, value, onChange, min, max, step, status, hint }) 
 }
 
 // Log-time chart: the radical steps settle in microseconds, the slow ones in seconds.
+// Short axis label for the narrow chart: at most seven characters.
+export const tick = (v) => (v === 0 ? "0" : v >= 0.01 && v < 1e4 ? String(+v.toPrecision(3)) : v.toExponential(1).replace("e-", "e−").replace("e+", "e"));
+// On a phone the SVG is drawn in a narrower coordinate system so axis text stays near 11 px
+// instead of shrinking with the chart.
+export const chartSize = (narrow) => (narrow ? { W: 400, H: 320, L: 92 } : { W: 820, H: 330, L: 62 });
+function useNarrow() {
+  const query = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+  const [narrow, setNarrow] = useState(!!query?.matches);
+  useEffect(() => {
+    if (!query) return;
+    const on = (e) => setNarrow(e.matches);
+    query.addEventListener("change", on);
+    return () => query.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
 function LogChart({ rows, band, show }) {
-  const W = 820, H = 330, L = 62, R = 16, T = 16, B = 46;
+  const narrow = useNarrow();
+  const { W, H, L } = chartSize(narrow), R = 16, T = 16, B = 46;
   const data = rows.slice(1), t0 = data[0].time, t1 = data.at(-1).time;
   const all = [...data, ...(band ? band.hi.slice(1) : [])];
   const top = Math.max(1e-12, ...all.flatMap((r) => show.map((i) => r.values[i]))) * 1.08;
@@ -34,19 +52,20 @@ function LogChart({ rows, band, show }) {
   const path = (rs, i) => rs.map((r, k) => `${k ? "L" : "M"}${x(r.time).toFixed(1)},${y(r.values[i]).toFixed(1)}`).join(" ");
   const decades = [];
   for (let d = Math.ceil(Math.log10(t0)); d <= Math.floor(Math.log10(t1)); d++) decades.push(d);
+  const every = Math.max(1, Math.ceil(decades.length / (narrow ? 5 : 12)));
   return (
     <div className="chart-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Concentration of each species against time on a logarithmic time axis">
+      <svg viewBox={`0 0 ${W} ${H}`} className={narrow ? "narrow" : ""} role="img" aria-label="Concentration of each species against time on a logarithmic time axis">
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={y(top * f)} y2={y(top * f)} className="grid-line" />
-            <text x={L - 8} y={y(top * f) + 4} textAnchor="end">{sci(top * f)}</text>
+            <text x={L - 8} y={y(top * f) + 4} textAnchor="end">{narrow ? tick(top * f) : sci(top * f)}</text>
           </g>
         ))}
         {decades.map((d) => (
           <g key={d}>
             <line x1={x(10 ** d)} x2={x(10 ** d)} y1={T} y2={H - B} className="grid-line" />
-            <text x={x(10 ** d)} y={H - B + 16} textAnchor="middle">{d === 0 ? "1 s" : d > 0 ? `${10 ** d} s` : d >= -3 ? `${10 ** (d + 3)} ms` : `${10 ** (d + 6)} µs`}</text>
+            <text x={x(10 ** d)} y={H - B + 16} textAnchor="middle">{(decades.at(-1) - d) % every ? "" : d === 0 ? "1 s" : d > 0 ? `${10 ** d} s` : d >= -3 ? `${10 ** (d + 3)} ms` : `${10 ** (d + 6)} µs`}</text>
           </g>
         ))}
         {band && show.map((i) => (
@@ -62,26 +81,40 @@ function LogChart({ rows, band, show }) {
   );
 }
 
+const START = { ...defaultConditions, kRed1: 1, sod: 1 };
+const CHART = { factor: 2, band: 1, show: "0156" };
+
 export default function ConditionLab() {
-  const [c, setC] = useState({ ...defaultConditions, kRed1: 1, sod: 1 });
-  const [factor, setFactor] = useState(2);
-  const [bandOn, setBandOn] = useState(true);
+  const [c, setC] = useState(() => {
+    const d = decodeDiff(readParam("cond"), START);
+    return scaffolds[d.scaffold] ? d : START;
+  });
+  useEffect(() => writeParams({ cond: encodeDiff(c, START) || null }), [c]);
+  const chart0 = useMemo(() => {
+    const d = decodeDiff(readParam("chart"), CHART);
+    const show = d.show === "" ? [] : /^[0-9]+$/.test(d.show) ? [...new Set([...d.show].map(Number))].filter((i) => i < speciesNames.length).sort() : [0, 1, 5, 6];
+    return { factor: Math.min(10, Math.max(1.1, d.factor)), band: d.band !== 0, show };
+  }, []);
+  const [factor, setFactor] = useState(chart0.factor);
+  const [bandOn, setBandOn] = useState(chart0.band);
   const set = (k) => (v) => setC((old) => ({ ...old, [k]: v }));
   const s = scaffolds[c.scaffold];
   const result = useMemo(() => simulateConditions(c), [c]);
   const band = useMemo(() => (bandOn ? sensitivity(c, factor) : null), [c, factor, bandOn]);
-  const [show, setShow] = useState([0, 1, 5, 6]);
+  const [show, setShow] = useState(chart0.show);
+  useEffect(() => writeParams({ chart: encodeDiff({ factor, band: bandOn ? 1 : 0, show: show.join("") }, CHART) || null }), [factor, bandOn, show]);
   const total = c.q0, end = result.end;
   const sinks = result.superoxideSinks;
   const exportCsv = () =>
     download(
       `condition-run-${c.scaffold}.csv`,
       csv([
-        ["# Quinone atlas condition explorer. Sandbox model: sourced constants plus labeled assumptions. Not a cellular prediction."],
+        ["# Biomolecule atlas condition explorer. Sandbox model: sourced constants plus labeled assumptions. Not a cellular prediction."],
         ["# scaffold", s.name], ["# O2 (µM, held constant)", c.o2], ["# pH", c.pH], ["# GSH (mM, held constant)", c.gsh], ["# SOD (µM, assumed)", c.sod],
         ["# one-electron reductase k (s^-1, assumed)", c.kRed1], ["# two-electron reductase k (s^-1, assumed)", c.kRed2],
         ...Object.values(result.rates).map((r) => ["# rate", r.label, r.k, r.unit, r.status, r.id ? sources[constant[r.id].source].author + " " + sources[constant[r.id].source].year : ""]),
         ...s.gaps.map((g) => ["# data gap", g]),
+        ["# link to this run", typeof window === "undefined" ? "" : window.location.href],
         ["time_s", ...speciesNames.map((n) => n + "_uM")],
         ...result.rows.map((r) => [r.time, ...r.values]),
       ]),

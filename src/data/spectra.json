@@ -1,0 +1,408 @@
+{
+ "bq14": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 882
+   },
+   {
+    "cm": 1058
+   },
+   {
+    "cm": 1302
+   },
+   {
+    "cm": 1682
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (550–3846 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Nist Mass Spectrometry Data Center",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C106514&Type=IR-SPEC&Index=0"
+ },
+ "hydroquinone": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 510
+   },
+   {
+    "cm": 762
+   },
+   {
+    "cm": 826
+   },
+   {
+    "cm": 1174
+   },
+   {
+    "cm": 1246
+   },
+   {
+    "cm": 1326
+   },
+   {
+    "cm": 1514
+   },
+   {
+    "cm": 3658
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (450–3966 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Sadtler Research Labs Under Us-Epa Contract",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C123319&Type=IR-SPEC&Index=0"
+ },
+ "catechol": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 742
+   },
+   {
+    "cm": 1094
+   },
+   {
+    "cm": 1162
+   },
+   {
+    "cm": 1262
+   },
+   {
+    "cm": 1510
+   },
+   {
+    "cm": 1610
+   },
+   {
+    "cm": 3606
+   },
+   {
+    "cm": 3662
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (550–3846 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Nist Mass Spectrometry Data Center",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C120809&Type=IR-SPEC&Index=0"
+ },
+ "menadione": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 694
+   },
+   {
+    "cm": 774
+   },
+   {
+    "cm": 938
+   },
+   {
+    "cm": 1266
+   },
+   {
+    "cm": 1302
+   },
+   {
+    "cm": 1630
+   },
+   {
+    "cm": 1682
+   },
+   {
+    "cm": 3082
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (450–3966 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Sadtler Research Labs Under Us-Epa Contract",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C58275&Type=IR-SPEC&Index=0"
+ },
+ "aq": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 702
+   },
+   {
+    "cm": 806
+   },
+   {
+    "cm": 938
+   },
+   {
+    "cm": 1282
+   },
+   {
+    "cm": 1306
+   },
+   {
+    "cm": 1598
+   },
+   {
+    "cm": 1690
+   },
+   {
+    "cm": 3082
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (550–3846 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Nist Mass Spectrometry Data Center",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C84651&Type=IR-SPEC&Index=0"
+ },
+ "nq14": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 762
+   },
+   {
+    "cm": 854
+   },
+   {
+    "cm": 1014
+   },
+   {
+    "cm": 1298
+   },
+   {
+    "cm": 1606
+   },
+   {
+    "cm": 1686
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (550–3846 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Nist Mass Spectrometry Data Center",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C130154&Type=IR-SPEC&Index=0"
+ },
+ "duro": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 1062
+   },
+   {
+    "cm": 1298
+   },
+   {
+    "cm": 1382
+   },
+   {
+    "cm": 1662
+   },
+   {
+    "cm": 2942
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (550–3846 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Nist Mass Spectrometry Data Center",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C527173&Type=IR-SPEC&Index=0"
+ },
+ "chloranil": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 718
+   },
+   {
+    "cm": 757
+   },
+   {
+    "cm": 1117
+   },
+   {
+    "cm": 1263
+   },
+   {
+    "cm": 1572
+   },
+   {
+    "cm": 1691
+   },
+   {
+    "cm": 3372
+   }
+  ],
+  "conditions": "Sample state: sOLID (SPLIT MULL); strongest absorption maxima picked numerically from the digitized trace (380–3784 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Dow Chemical Company",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C118752&Type=IR-SPEC&Index=0"
+ },
+ "bpa": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 750
+   },
+   {
+    "cm": 830
+   },
+   {
+    "cm": 1178
+   },
+   {
+    "cm": 1262
+   },
+   {
+    "cm": 1514
+   },
+   {
+    "cm": 1610
+   },
+   {
+    "cm": 2978
+   },
+   {
+    "cm": 3654
+   }
+  ],
+  "conditions": "Sample state: gas; strongest absorption maxima picked numerically from the digitized trace (450–3966 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · Sadtler Research Labs Under Us-Epa Contract",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C80057&Type=IR-SPEC&Index=0"
+ },
+ "e2": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 1056
+   },
+   {
+    "cm": 1250
+   },
+   {
+    "cm": 1448
+   },
+   {
+    "cm": 1500
+   },
+   {
+    "cm": 1608
+   },
+   {
+    "cm": 2928
+   },
+   {
+    "cm": 3454
+   }
+  ],
+  "conditions": "Sample state: sOLID (KBr DISC); strongest absorption maxima picked numerically from the digitized trace (619–4006 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · The Worcester Foundation For Experimental Biology, Neal L. Mcniven",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C50282&Type=IR-SPEC&Index=0"
+ },
+ "e1": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 821
+   },
+   {
+    "cm": 1249
+   },
+   {
+    "cm": 1288
+   },
+   {
+    "cm": 1497
+   },
+   {
+    "cm": 1581
+   },
+   {
+    "cm": 1717
+   },
+   {
+    "cm": 2938
+   },
+   {
+    "cm": 3345
+   }
+  ],
+  "conditions": "Sample state: sOLID (KBr DISC); strongest absorption maxima picked numerically from the digitized trace (599–4006 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · The Worcester Foundation For Experimental Biology, Neal L. Mcniven",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C53167&Type=IR-SPEC&Index=0"
+ },
+ "chol": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 958
+   },
+   {
+    "cm": 1052
+   },
+   {
+    "cm": 1382
+   },
+   {
+    "cm": 1472
+   },
+   {
+    "cm": 2922
+   }
+  ],
+  "conditions": "Sample state: sOLUTION 1% (CS2 FOR 2-15 microns, AND C2Cl4 FOR 5.5-7.2 microns); strongest absorption maxima picked numerically from the digitized trace (675–4004 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · origin not given",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C57885&Type=IR-SPEC&Index=0"
+ },
+ "prog": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 867
+   },
+   {
+    "cm": 1233
+   },
+   {
+    "cm": 1272
+   },
+   {
+    "cm": 1358
+   },
+   {
+    "cm": 1457
+   },
+   {
+    "cm": 1687
+   },
+   {
+    "cm": 1712
+   },
+   {
+    "cm": 2947
+   }
+  ],
+  "conditions": "Sample state: sOLUTION 1% (CS2 FOR 2-6.2 AND 7.2-15 microns, AND C2Cl4 FOR 6.2-7.2 microns); strongest absorption maxima picked numerically from the digitized trace (670–4004 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · origin not given",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C57830&Type=IR-SPEC&Index=0"
+ },
+ "test": {
+  "kind": "IR",
+  "bands": [
+   {
+    "cm": 867
+   },
+   {
+    "cm": 1053
+   },
+   {
+    "cm": 1232
+   },
+   {
+    "cm": 1333
+   },
+   {
+    "cm": 1458
+   },
+   {
+    "cm": 1628
+   },
+   {
+    "cm": 1682
+   },
+   {
+    "cm": 2918
+   }
+  ],
+  "conditions": "Sample state: sOLUTION 1% (CS2 FOR 2-15 microns, AND C2Cl4 FOR 6.1-7.2 microns); strongest absorption maxima picked numerically from the digitized trace (670–4004 cm⁻¹ recorded)",
+  "citation": "NIST Chemistry WebBook, SRD 69 · origin not given",
+  "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C58220&Type=IR-SPEC&Index=0"
+ }
+}

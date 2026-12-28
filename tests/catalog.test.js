@@ -17,7 +17,7 @@ test("combined catalog has unique ids, keeps core records for overlaps and merge
     assert.equal(new Set(ids).size, ids.length);
     const overlap = quinone.filter((q) => core.some((c) => c.id === q.id));
     assert.equal(overlap.length, 10);
-    assert.equal(all.length, core.length + quinone.length - overlap.length);
+    assert.equal(all.length, core.length + quinone.length - overlap.length + read("../src/data/molecules.added.json").length);
     for (const q of overlap) {
       const c = core.find((m) => m.id === q.id), m = all.find((x) => x.id === q.id);
       assert.equal(m.atlas, "both");
@@ -33,8 +33,10 @@ test("combined catalog has unique ids, keeps core records for overlaps and merge
       assert.ok(byId.has(c.featured) && c.members.includes(c.featured), c.id);
       for (const id of c.members) assert.ok(byId.has(id), id);
     }
-    assert.equal(all.filter((m) => m.quantum).length, 7);
-    assert.ok(!all.find((m) => m.id === "dopac-sq").quantum);
+    assert.equal(all.filter((m) => m.quantum && !m.quantum.solvent).length, 7);
+    // DOPAC semiquinone: gas-phase anion rejected, implicit-water anion accepted and labeled as such.
+    const dq = all.find((m) => m.id === "dopac-sq").quantum;
+    assert.ok(dq.solvent && dq.accepted && dq.imaginaryModes === 0 && /IEF-PCM/.test(dq.method));
   } finally {
     await server.close();
   }

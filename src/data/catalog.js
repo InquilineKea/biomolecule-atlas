@@ -1,9 +1,11 @@
 // One library from two curated catalogs. `atlas` records where a record comes from:
-// "core" (steroids, sterols, exposure molecules), "quinone" (redox library) or "both".
+// "core" (steroids, sterols, exposure molecules), "quinone" (redox library), "both" or "added".
 // Accepted open-shell quantum results are merged in; rejected radicals keep parent geometry.
 import core from "./molecules.core.json";
 import quinone from "./molecules.quinone.json";
+import added from "./molecules.added.json";
 import radicals from "./radicals.json";
+import waterRadicals from "./radicals.water.json";
 import { mergeQuantum } from "./quantum.js";
 
 export const mergeCatalogs = (a, b) => {
@@ -20,4 +22,5 @@ export const mergeCatalogs = (a, b) => {
   ];
 };
 
-export default mergeQuantum(mergeCatalogs(core, quinone), radicals);
+// Records created by scripts/add_molecule.py carry atlas: "added".
+export default [...mergeQuantum(mergeCatalogs(core, quinone), radicals, waterRadicals), ...added.map((m) => ({ ...m, atlas: "added" }))];

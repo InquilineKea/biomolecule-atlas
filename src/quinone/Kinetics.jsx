@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Button, Input, Switch } from "@devin/ds-kit";
 import { Download, Info, RotateCcw } from "lucide-react";
 import {
@@ -11,6 +11,7 @@ import { simulate, defaultParams, poolNames } from "./kinetics";
 import { download, number, csv } from "../utils";
 import molecules from "../data/catalog";
 import ConditionLab from "./ConditionLab";
+import { readParam, writeParams } from "../urlState";
 const label = (id) => molecules.find((m) => m.id === id)?.name || id;
 export const chartColors = [
   "#2674b9",
@@ -287,10 +288,14 @@ function NumericControl({
   );
 }
 export default function Kinetics({ onSelect }) {
-  const [mode, setMode] = useState("fate"),
+  // The sub-view is part of a shared link; a link with condition settings opens the condition explorer.
+  const [mode, setMode] = useState(() =>
+      ["fate", "redox", "conditions"].includes(readParam("view")) ? readParam("view") : readParam("cond") || readParam("chart") ? "conditions" : "fate"),
     [compound, setCompound] = useState("e1q34"),
     [params, setParams] = useState(defaultParams),
     [uncertainty, setUncertainty] = useState(true);
+  // Condition settings stay in the link only while the condition explorer is the open sub-view.
+  useEffect(() => writeParams({ view: mode === "fate" ? null : mode, ...(mode === "conditions" ? {} : { cond: null, chart: null }) }), [mode]);
   const d = decayRows.find((x) => x.id === compound),
     p = { ...params, halfLife: d.halfLife };
   const result = useMemo(() => simulate(p), [compound, params]);

@@ -32,6 +32,12 @@ def positions(rec):
         data = json.loads(q.read_text())
         if data.get("accepted"):
             return np.array(data["positions"])
+    # Same rule as the app: an accepted implicit-water geometry stands in when the gas-phase one was rejected.
+    w = ROOT / f"public/dft/water/{rec['id']}.json"
+    if w.exists():
+        data = json.loads(w.read_text())
+        if data.get("accepted"):
+            return np.array(data["positions"])
     return np.array([a["pos"] for a in rec["atoms"]])
 
 
