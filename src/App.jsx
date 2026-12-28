@@ -547,7 +547,7 @@ export default function App() {
                 </Button>
                 <a
                   className="button-link"
-                  href={`${m.quantum ? "radicals" : "structures"}/${m.id}.sdf`}
+                  href={`${m.quantum ? (m.quantum.solvent ? "dft/water" : "radicals") : "structures"}/${m.id}.sdf`}
                   download
                 >
                   <Download size={15} />

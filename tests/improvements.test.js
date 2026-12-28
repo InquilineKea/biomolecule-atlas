@@ -49,7 +49,7 @@ test("DFT index matches the result files and applies the acceptance rules", () =
   }
   for (const kind of ["density", "water", "neutral", "closed"]) {
     const dir = new URL(`../public/dft/${kind}/`, import.meta.url);
-    if (existsSync(dir)) for (const f of readdirSync(dir)) assert.ok(dft[f.replace(".json", "")]?.[kind], `unindexed ${kind}/${f}: run npm run index:dft`);
+    if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) assert.ok(dft[f.replace(".json", "")]?.[kind], `unindexed ${kind}/${f}: run npm run index:dft`);
   }
 });
 

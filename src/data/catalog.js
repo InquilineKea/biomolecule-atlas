@@ -5,6 +5,7 @@ import core from "./molecules.core.json";
 import quinone from "./molecules.quinone.json";
 import added from "./molecules.added.json";
 import radicals from "./radicals.json";
+import waterRadicals from "./radicals.water.json";
 import { mergeQuantum } from "./quantum.js";
 
 export const mergeCatalogs = (a, b) => {
@@ -22,4 +23,4 @@ export const mergeCatalogs = (a, b) => {
 };
 
 // Records created by scripts/add_molecule.py carry atlas: "added".
-export default [...mergeQuantum(mergeCatalogs(core, quinone), radicals), ...added.map((m) => ({ ...m, atlas: "added" }))];
+export default [...mergeQuantum(mergeCatalogs(core, quinone), radicals, waterRadicals), ...added.map((m) => ({ ...m, atlas: "added" }))];

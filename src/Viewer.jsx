@@ -35,6 +35,8 @@ export function wavBlob(samples, rate) {
   samples.forEach((x, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
   return new Blob([view], { type: "audio/wav" });
 }
+// Surfaces belong to the geometry on screen: the gas-phase single point, or the water result when that is shown.
+const surfaceKind = (m) => (m.quantum?.solvent ? "water" : "density");
 const SURFACES = { spin: ["spinDensity", "Spin density"], somo: ["somo", "Highest occupied α orbital (SOMO)"] };
 const oxygenSpin = (elements, pops) => elements.reduce((sum, el, i) => sum + (el === "O" ? pops[i] : 0), 0);
 
@@ -43,9 +45,9 @@ export function environmentRows(molecule) {
   const d = dft[molecule.id] || {}, rows = [];
   const q = molecule.quantum;
   if (molecule.radicalElectrons)
-    rows.push(q
+    rows.push(q && !q.solvent
       ? { label: "Radical anion, gas phase", ...q, elements: molecule.atoms.map((a) => a.element) }
-      : { label: "Radical anion, gas phase", accepted: false, note: "Not accepted: the optimization kept an imaginary mode, so no geometry is shown." });
+      : { label: "Radical anion, gas phase", accepted: false, note: "Not accepted: the optimization kept an imaginary mode, so the gas-phase geometry is not used." });
   if (d.water) rows.push({ label: "Radical anion, implicit water", ...d.water });
   if (d.neutral) rows.push({ label: "Neutral radical (O-protonated), implicit water", ...d.neutral });
   return rows.length > 1 ? rows : [];
@@ -256,7 +258,7 @@ export default function Viewer({ molecule, compact = false }) {
     [labels, setLabels] = useState(false),
     [highlight, setHighlight] = useState("none"),
     linkedMode = !compact && molecule.normalModesAvailable !== false && readParam("mode") !== null,
-    [surface, setSurface] = useState(() => (!compact && dft[molecule.id]?.density?.hasSurfaces && SURFACES[readParam("surface")] ? readParam("surface") : "none")),
+    [surface, setSurface] = useState(() => (!compact && dft[molecule.id]?.[surfaceKind(molecule)]?.hasSurfaces && SURFACES[readParam("surface")] ? readParam("surface") : "none")),
     [surfData, setSurfData] = useState(null),
     [vibSource, setVibSource] = useState(linkedMode && dft[molecule.id]?.closed?.accepted && readParam("freq") === "dft" ? "dft" : "ff"),
     [altPos, setAltPos] = useState(null),
@@ -438,7 +440,7 @@ export default function Viewer({ molecule, compact = false }) {
   useEffect(() => {
     if (surface === "none" || surfData) return;
     let live = true;
-    fetch(`${import.meta.env.BASE_URL}dft/density/${molecule.id}.json`)
+    fetch(`${import.meta.env.BASE_URL}dft/${surfaceKind(molecule)}/${molecule.id}.json`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
       .then((j) => live && setSurfData(j))
       .catch(() => live && (setNotice("Surface data could not be loaded."), setSurface("none")));
@@ -698,7 +700,7 @@ export default function Viewer({ molecule, compact = false }) {
           <>
             <div className="viewer-top-label">
               <span>{altPos ? "CLOSED-SHELL DFT GEOMETRY" : molecule.quantum ? "OPEN-SHELL DFT GEOMETRY" : molecule.radicalElectrons ? "FORMAL RADICAL · PARENT GEOMETRY" : "COMPUTED CONFORMER"}</span>
-              <span>{altPos ? "RKS PBE0/def2-SVPD · gas phase · Å" : molecule.quantum ? "UKS PBE0/def2-SVPD · gas phase · charge −1 · doublet" : molecule.radicalElectrons ? "charge −1 · 1 unpaired e⁻ · not optimized" : "ETKDG / MMFF94s · Å"}</span>
+              <span>{altPos ? "RKS PBE0/def2-SVPD · gas phase · Å" : molecule.quantum ? `UKS PBE0/def2-SVPD · ${molecule.quantum.solvent ? "implicit water" : "gas phase"} · charge −1 · doublet` : molecule.radicalElectrons ? "charge −1 · 1 unpaired e⁻ · not optimized" : "ETKDG / MMFF94s · Å"}</span>
             </div>
             <div className="zoom-controls">
               <button
@@ -814,7 +816,7 @@ export default function Viewer({ molecule, compact = false }) {
               Color atoms by spin population
             </label>
           </div>
-          {dft[molecule.id]?.density?.hasSurfaces && (
+          {dft[molecule.id]?.[surfaceKind(molecule)]?.hasSurfaces && (
             <div className="surface-row">
               <label>
                 Electron surface
@@ -839,7 +841,7 @@ export default function Viewer({ molecule, compact = false }) {
           )}
           {surface !== "none" && !vibOpen && (
             <p className="surface-note">
-              Isosurface of the computed {surface === "spin" ? "spin density" : "orbital"} ({dft[molecule.id].density.method}; single point at the
+              Isosurface of the computed {surface === "spin" ? "spin density" : "orbital"} ({dft[molecule.id][surfaceKind(molecule)].method}; at the
               displayed geometry, 0.35 bohr grid). The surface is one chosen contour of a continuous function: its size
               depends on the isovalue, and it is a different quantity from the per-atom Mulliken numbers below.
             </p>
@@ -850,7 +852,7 @@ export default function Viewer({ molecule, compact = false }) {
             <div><dt>SCF</dt><dd>{molecule.quantum.scfConverged ? "converged" : "not converged"} · wavefunction {molecule.quantum.wavefunctionStable ? "stable" : "unstable"}</dd></div>
             <div><dt>⟨S²⟩</dt><dd>{molecule.quantum.spinSquare.toFixed(3)} (pure doublet 0.750)</dd></div>
             <div><dt>Imaginary modes</dt><dd>{molecule.quantum.imaginaryModes} of {molecule.quantum.modeCount}</dd></div>
-            <div><dt>Shift from parent quinone</dt><dd>{molecule.quantum.shiftFromParentRmsd.toFixed(3)} Å RMS</dd></div>
+            {molecule.quantum.shiftFromParentRmsd !== undefined && <div><dt>Shift from parent quinone</dt><dd>{molecule.quantum.shiftFromParentRmsd.toFixed(3)} Å RMS</dd></div>}
           </dl>
           <div className="spin-list" aria-label="Spin population by heavy atom">
             {molecule.atoms.map((a, i) => a.element === "H" ? null : (
@@ -859,8 +861,10 @@ export default function Viewer({ molecule, compact = false }) {
           </div>
           <p>
             Per-atom numbers are Mulliken spin populations: a basis-set-dependent way of dividing one unpaired electron
-            among atoms, not a measured or continuous spin density. Isolated anion with no solvent or counter-ion, so
-            geometry and frequencies will differ from the radical in water.
+            among atoms, not a measured or continuous spin density.{" "}
+            {molecule.quantum.solvent
+              ? "Anion in a polarizable continuum standing in for water: no explicit water molecules, hydrogen bonds or counter-ion. The gas-phase optimization of this radical did not reach an accepted minimum."
+              : "Isolated anion with no solvent or counter-ion, so geometry and frequencies will differ from the radical in water."}
           </p>
         </div>
       )}
@@ -893,7 +897,7 @@ export default function Viewer({ molecule, compact = false }) {
             has no explicit water molecules, hydrogen bonds or counter-ions. The neutral radical is one tautomer, protonated on
             the oxygen drawn with the negative charge. These rows show how the computed spin distribution responds to the
             model; they are not pKa values, not a statement of which form predominates at a given pH, and not measurements.
-            The 3D view and vibrations above use the gas-phase anion when it was accepted.
+            The 3D view and vibrations above use the gas-phase anion when it was accepted, otherwise the implicit-water anion.
           </p>
         </div>
       )}

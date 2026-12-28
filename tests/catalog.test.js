@@ -33,8 +33,10 @@ test("combined catalog has unique ids, keeps core records for overlaps and merge
       assert.ok(byId.has(c.featured) && c.members.includes(c.featured), c.id);
       for (const id of c.members) assert.ok(byId.has(id), id);
     }
-    assert.equal(all.filter((m) => m.quantum).length, 7);
-    assert.ok(!all.find((m) => m.id === "dopac-sq").quantum);
+    assert.equal(all.filter((m) => m.quantum && !m.quantum.solvent).length, 7);
+    // DOPAC semiquinone: gas-phase anion rejected, implicit-water anion accepted and labeled as such.
+    const dq = all.find((m) => m.id === "dopac-sq").quantum;
+    assert.ok(dq.solvent && dq.accepted && dq.imaginaryModes === 0 && /IEF-PCM/.test(dq.method));
   } finally {
     await server.close();
   }
