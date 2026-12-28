@@ -17,7 +17,7 @@ test("combined catalog has unique ids, keeps core records for overlaps and merge
     assert.equal(new Set(ids).size, ids.length);
     const overlap = quinone.filter((q) => core.some((c) => c.id === q.id));
     assert.equal(overlap.length, 10);
-    assert.equal(all.length, core.length + quinone.length - overlap.length);
+    assert.equal(all.length, core.length + quinone.length - overlap.length + read("../src/data/molecules.added.json").length);
     for (const q of overlap) {
       const c = core.find((m) => m.id === q.id), m = all.find((x) => x.id === q.id);
       assert.equal(m.atlas, "both");

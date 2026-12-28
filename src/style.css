@@ -2437,3 +2437,29 @@ html.dark { --blue-branch: #8dbdea; --rose: #eb9bb8; }
 .path-edge.c-blue .stroke { stroke: var(--blue-branch); }
 .path-edge.c-rose .stroke { stroke: var(--rose); }
 .path-node.plain rect { stroke: var(--blue-branch); }
+
+/* Electron surfaces, environment table, exports, measured bands */
+.surface-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; font-size: 13.5px; color: var(--text); }
+.surface-row label, .vib-source { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13.5px; color: var(--text); font-weight: 600; }
+.surface-row select, .vib-source select { padding: 5px 8px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-weight: 400; }
+.vib-source { margin: 8px 0; }
+.vib-source small { font-weight: 400; color: var(--text-muted); }
+.lobe { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin: 0 3px 0 6px; vertical-align: -1px; }
+.lobe.pos { background: #f08a3c; }
+.lobe.neg { background: #4d8fe0; }
+.surface-note, .measured-note { font-size: 13px; color: var(--text-muted); }
+.measured-note strong { color: var(--text); }
+.env-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--text); }
+.env-table th, .env-table td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.env-table thead th { color: var(--text-muted); font-weight: 600; font-size: 12.5px; }
+.env-table small { color: var(--text-muted); }
+.viewer-export { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.viewer-export:hover { border-color: var(--accent); }
+.vib-spectrum.measured { height: 16px; margin-top: 3px; background: transparent; border-style: dashed; }
+.vib-spectrum.measured i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--green); }
+.pocket-stage { position: relative; height: 440px; border-radius: var(--radius); overflow: hidden; background: #121e2b; margin: 12px 0 6px; }
+.pocket-host { position: absolute; inset: 0; color: #edf2f8; }
+.pocket-host canvas { display: block; touch-action: none; }
+.protein-context h4 { margin: 16px 0 6px; color: var(--text); }
+.related-structures li { color: var(--text); font-size: 13.5px; margin: 4px 0; }
+@media (max-width: 640px) { .pocket-stage { height: 320px; } }

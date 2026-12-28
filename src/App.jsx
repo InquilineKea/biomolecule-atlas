@@ -21,6 +21,7 @@ import Compare from "./Compare";
 import QuinoneKinetics, { RateTable as QuinoneRateTable } from "./quinone/Kinetics";
 import QuinoneChemistry from "./quinone/Chemistry";
 import Viewer from "./Viewer";
+import ProteinContext from "./Pocket";
 import Kinetics, { RateTable, SourceLink } from "./Kinetics";
 import Chemistry from "./Chemistry";
 import Evidence from "./Evidence";
@@ -579,6 +580,7 @@ export default function App() {
             ) : (
               <div className="structure-layout">
                 <Viewer key={m.id} molecule={m} />
+                <ProteinContext key={"p" + m.id} molecule={m} />
                 <aside className="chemistry-card">
                   <p className="eyebrow">Molecular context</p>
                   <h2>What changes the chemistry?</h2>
