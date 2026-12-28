@@ -13,6 +13,7 @@ import {
   Info,
   X,
   Link2,
+  Activity,
 } from "lucide-react";
 import molecules from "./data/catalog";
 import { allSources as sources, kineticConstants, redoxPotentials, referenceRows, pairs } from "./data/evidence";
@@ -26,12 +27,14 @@ import Kinetics, { RateTable, SourceLink } from "./Kinetics";
 import Chemistry from "./Chemistry";
 import Evidence from "./Evidence";
 import Overview from "./Overview";
+const QuantumLab = React.lazy(() => import("./QuantumLab"));
 import { download } from "./utils";
 const tabs = [
   ["overview", "Explore", Layers],
   ["molecules", "Molecular library", Atom],
   ["chemistry", "Reaction maps", GitBranch],
   ["kinetics", "Kinetics", ChartNoAxesCombined],
+  ["quantum", "Quantum response", Activity],
   ["evidence", "Evidence & methods", BookOpen],
 ];
 const families = ["All molecules", ...new Set(molecules.map((m) => m.family))];
@@ -666,6 +669,8 @@ export default function App() {
             </section>
           </div>
         </main>
+      ) : tab === "quantum" ? (
+        <main><React.Suspense fallback={<p className="panel">Loading matched quantum results…</p>}><QuantumLab onSelect={onSelect}/></React.Suspense></main>
       ) : (
         <main>
           {tab !== "evidence" && (

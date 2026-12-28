@@ -176,3 +176,19 @@ The command checks formula and InChIKey against PubChem, rejects salts, ions, ra
 unspecified stereocentres, builds the conformer, 2D drawing and normal modes, and appends the
 record to `src/data/molecules.added.json`. It attaches no biology: add context, sources, rate
 constants and pathway arrows by hand, each with a citation.
+
+## Quantum response atlas
+
+The [Quantum response tab](https://inquilinekea.github.io/biomolecule-atlas/?tab=quantum) compares eight same-scaffold quinone/semiquinone families across 32 archived state slots: neutral quinone in gas, radical anion in gas, radical anion in IEF-PCM water and one O-protonated neutral radical in IEF-PCM water. Thirty accepted minima are available; DOPAC gas and duroquinone radical PCM water were rejected and cannot be used as numeric comparison states.
+
+- Cross-scaffold comparison: isolated-molecule electronic affinity E(Q) − E(SQ⁻), relaxed PCM-minus-gas electronic total-energy change, aligned heavy-atom RMSD, and summed absolute common-nucleus Mulliken spin shifts. Aqueous literature reduction potentials are separately labeled, never converted from gas electronic energies.
+- State-by-state 3D-coordinate projections use a shared proper Kabsch alignment on the heavy nuclei, preserving atom indices. Rotate both panes together, inspect atom displacements and bond-length changes, color signed spin, and overlay the other minimum.
+- The full mode-overlap matrix computes squared mass-weighted Cartesian cosine after rotation using archived harmonic eigenvectors. Unequal atom-count pairs project onto the common nuclei; they do not define an orthogonal transformation between full bases. Inspect the highest-overlap partner and animate the selected displacements with phase matched for display. The animation is not a time-resolved simulation.
+- Export the energy/geometry summary, mapped atom data, full mode matrix, or source JSON. View state identity is shareable via `qdft`, `qa`, `qb` parameters.
+
+Regenerate the derived index using NumPy:
+```sh
+python3 scripts/quantum/build_response_atlas.py
+npm test
+```
+The generator verifies atom order against the original radical construction, and the tests verify source SHA-256, state acceptance, proper rotations, matched energy arithmetic, and overlap bounds and reversal symmetry. No new DFT calculations, solvent free energies, pKa, reaction barriers, toxicity or kinetic predictions are claimed by this module.

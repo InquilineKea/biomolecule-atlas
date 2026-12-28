@@ -107,6 +107,7 @@ export default function Overview({
             <ChartNoAxesCombined size={15} />
             Kinetic workbench
           </Button>
+          <Button variant="secondary" onClick={() => setTab("quantum")}>Explore quantum response →</Button>
           <Button variant="ghost" onClick={() => setTab("evidence")}>
             <BookOpen size={15} />
             Evidence & methods
