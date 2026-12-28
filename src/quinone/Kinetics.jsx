@@ -294,7 +294,8 @@ export default function Kinetics({ onSelect }) {
     [compound, setCompound] = useState("e1q34"),
     [params, setParams] = useState(defaultParams),
     [uncertainty, setUncertainty] = useState(true);
-  useEffect(() => writeParams({ view: mode === "fate" ? null : mode }), [mode]);
+  // Condition settings stay in the link only while the condition explorer is the open sub-view.
+  useEffect(() => writeParams({ view: mode === "fate" ? null : mode, ...(mode === "conditions" ? {} : { cond: null, chart: null }) }), [mode]);
   const d = decayRows.find((x) => x.id === compound),
     p = { ...params, halfLife: d.halfLife };
   const result = useMemo(() => simulate(p), [compound, params]);

@@ -26,9 +26,11 @@ function Slider({ label, unit, value, onChange, min, max, step, status, hint }) 
 }
 
 // Log-time chart: the radical steps settle in microseconds, the slow ones in seconds.
+// Short axis label for the narrow chart: at most seven characters.
+export const tick = (v) => (v === 0 ? "0" : v >= 0.01 && v < 1e4 ? String(+v.toPrecision(3)) : v.toExponential(1).replace("e-", "e−").replace("e+", "e"));
 // On a phone the SVG is drawn in a narrower coordinate system so axis text stays near 11 px
 // instead of shrinking with the chart.
-export const chartSize = (narrow) => (narrow ? { W: 400, H: 320, L: 58 } : { W: 820, H: 330, L: 62 });
+export const chartSize = (narrow) => (narrow ? { W: 400, H: 320, L: 92 } : { W: 820, H: 330, L: 62 });
 function useNarrow() {
   const query = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
   const [narrow, setNarrow] = useState(!!query?.matches);
@@ -57,7 +59,7 @@ function LogChart({ rows, band, show }) {
         {[0, 0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <line x1={L} x2={W - R} y1={y(top * f)} y2={y(top * f)} className="grid-line" />
-            <text x={L - 8} y={y(top * f) + 4} textAnchor="end">{sci(top * f)}</text>
+            <text x={L - 8} y={y(top * f) + 4} textAnchor="end">{narrow ? tick(top * f) : sci(top * f)}</text>
           </g>
         ))}
         {decades.map((d) => (
