@@ -5,6 +5,7 @@ export function filterMolecules(list, query, family) {
       (family === "All molecules" || m.family === family) &&
       (!q ||
         [
+          m.id,
           m.name,
           m.short,
           m.formula,
