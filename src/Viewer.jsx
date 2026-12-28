@@ -619,7 +619,13 @@ export default function Viewer({ molecule, compact = false }) {
       bus.gain.setValueAtTime(0, 0);
       bus.gain.linearRampToValueAtTime(0.5 / Math.sqrt(heard.length || 1), 0.02);
       bus.gain.exponentialRampToValueAtTime(0.0001, 3.5);
-      bus.connect(ctx.destination);
+      // Same master gain and limiter as live playback, so the file sounds like the button.
+      const master = ctx.createGain(), limiter = ctx.createDynamicsCompressor();
+      master.gain.value = 0.6;
+      limiter.threshold.value = -6;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      bus.connect(master).connect(limiter).connect(ctx.destination);
       for (const x of heard) {
         const o = ctx.createOscillator();
         o.frequency.value = audibleHz(x.cm);
@@ -628,7 +634,8 @@ export default function Viewer({ molecule, compact = false }) {
         o.stop(3.6);
       }
       const buffer = await ctx.startRendering();
-      download(`${molecule.id}-chord.wav`, wavBlob(buffer.getChannelData(0), rate), "audio/wav");
+      const samples = buffer.getChannelData(0), peak = samples.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+      download(`${molecule.id}-chord.wav`, wavBlob(peak > 0.98 ? samples.map((x) => (x * 0.98) / peak) : samples, rate), "audio/wav");
     } catch {
       setAudioError("Audio export is unavailable in this browser.");
     }
@@ -811,13 +818,14 @@ export default function Viewer({ molecule, compact = false }) {
             <div className="surface-row">
               <label>
                 Electron surface
-                <select aria-label="Electron surface" value={surface} onChange={(e) => setSurface(e.target.value)}>
+                <select aria-label="Electron surface" value={surface} disabled={vibOpen} onChange={(e) => setSurface(e.target.value)}>
                   <option value="none">None</option>
                   <option value="spin">Spin density (α − β)</option>
                   <option value="somo">Highest occupied α orbital (SOMO)</option>
                 </select>
               </label>
-              {surface !== "none" && (
+              {vibOpen && <span>Close Normal modes to show a surface: it was computed for the resting geometry only.</span>}
+              {surface !== "none" && !vibOpen && (
                 <span>
                   {surfaceInfo ? (
                     <>
@@ -829,12 +837,11 @@ export default function Viewer({ molecule, compact = false }) {
               )}
             </div>
           )}
-          {surface !== "none" && (
+          {surface !== "none" && !vibOpen && (
             <p className="surface-note">
               Isosurface of the computed {surface === "spin" ? "spin density" : "orbital"} ({dft[molecule.id].density.method}; single point at the
               displayed geometry, 0.35 bohr grid). The surface is one chosen contour of a continuous function: its size
-              depends on the isovalue, and it is a different quantity from the per-atom Mulliken numbers below. It is
-              hidden while a vibration is playing because it was computed for the resting geometry only.
+              depends on the isovalue, and it is a different quantity from the per-atom Mulliken numbers below.
             </p>
           )}
           <dl className="quantum-facts">
