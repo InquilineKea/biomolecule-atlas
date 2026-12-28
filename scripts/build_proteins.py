@@ -36,6 +36,7 @@ RELATED = [
     ("3BWM", ["2oh-e2", "4oh-e2", "2oh-e1", "4oh-e1", "dopamine", "dopac", "ldopa"], "Catechol-O-methyltransferase (COMT), human soluble form", "3,5-dinitrocatechol (inhibitor) with S-adenosylmethionine and Mg²⁺"),
     ("3PM0", ["e2", "e1"], "Cytochrome P450 1B1 (CYP1B1), human", "α-naphthoflavone (inhibitor)"),
     ("3ERT", ["tamox"], "Estrogen receptor α, ligand-binding domain", "4-hydroxytamoxifen (the active metabolite, not tamoxifen itself)"),
+    ("2AA2", ["aldo"], "Mineralocorticoid receptor, ligand-binding domain", "aldosterone modeled in its cyclic 11,18-hemiacetal form, not the open aldehyde drawn in this atlas"),
     ("1D4A", ["bq14", "menadione", "amino", "e2q34"], "NAD(P)H:quinone oxidoreductase 1 (NQO1), human", "FAD only (no substrate bound)"),
 ]
 COFACTORS = {"HEM", "FAD", "SAM", "NAP", "NDP"}
@@ -81,10 +82,15 @@ for pdb, code, mid, protein, role in EXACT:
     lig_all = [a for a in every if a["res"] == code]
     first = (lig_all[0]["chain"], lig_all[0]["num"])
     lig = [a for a in lig_all if (a["chain"], a["num"]) == first]
-    want = Counter(a["element"] for a in catalog[mid]["atoms"] if a["element"] != "H")
-    have = Counter(a["el"] for a in lig)
+    # Same elements AND the same heavy-atom connectivity pattern (element + number of heavy neighbours),
+    # so a different chemical form with the same formula (e.g. a cyclic hemiacetal) is not accepted.
+    rec = catalog[mid]["atoms"]
+    deg = Counter(i for b in catalog[mid]["bonds"] if rec[b["a"]]["element"] != "H" and rec[b["b"]]["element"] != "H" for i in (b["a"], b["b"]))
+    want = Counter((a["element"], deg[i]) for i, a in enumerate(rec) if a["element"] != "H")
+    ldeg = Counter(i for pair in bonds(lig) for i in pair)
+    have = Counter((a["el"], ldeg[i]) for i, a in enumerate(lig))
     if want != have:
-        print(pdb, code, "REJECTED: heavy atoms", dict(have), "vs atlas", dict(want))
+        print(pdb, code, mid, "REJECTED: deposited ligand is not the atlas structure:", sorted((have - want).items()), "vs", sorted((want - have).items()))
         continue
     lp = np.array([a["pos"] for a in lig])
     near = {}
