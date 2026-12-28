@@ -120,3 +120,59 @@ Add small-molecule identities in `scripts/catalog.py`, regenerate structures wit
 ## Combined redox workspace
 
 Quinone atlas is folded into this app. `src/data/catalog.js` merges `molecules.core.json` and `molecules.quinone.json` (core records win for the 10 shared ids; source lists are unioned) and applies accepted open-shell DFT results from `radicals.json`. Redox UI lives in `src/quinone/` (pathway canvas, reaction evidence, condition explorer) with its records in `src/data/evidence.quinone.js`, `reactions.js` and `pathways.js`; its build scripts are in `scripts/quinone/`. **Reaction maps** and **Kinetics** have a switch between the steroid/estrogen and the quinone/dopamine/radical workspaces.
+
+## Cross-domain pathway map
+
+`src/data/reactions.steroid.js` adds steroidogenesis and estrogen oxidation arrows to the same
+canvas as the dopamine and quinone arrows (`src/data/reactions.js`). Every arrow has its own
+source, conditions, limits and an explicit rate state. Constants are attached only to the compound
+they were measured for: the estrone-quinone half-lives are not shown on estradiol quinones, and the
+macrophage cysteine-profiling arrow (Timblin et al.) is drawn only from 4-hydroxyestrone.
+
+## Shareable links and exports
+
+The query string holds the view: `tab`, `molecule`, `workspace`, `compare`, `mode` (normal mode
+number), `surface` (`spin` or `somo`), `path` (`node:<id>` or `reaction:<id>`), `trace`, `hide`
+(pathway branches) and `cond` (condition-explorer settings that differ from the defaults).
+"Copy link to this view" copies it. The molecule page exports the 3D view (PNG), the mode table
+(JSON) and the whole-molecule chord (WAV); the condition explorer exports its run as CSV.
+
+## Quantum results (`public/dft/`)
+
+`scripts/quantum/dft_queue.py <kind> [id ...]` runs PBE0/def2-SVPD with density fitting on a GPU
+(gpu4pyscf, PySCF, geomeTRIC, scikit-image) and writes `public/dft/<kind>/<id>.json`:
+
+| kind | what it is |
+|---|---|
+| `density` | spin-density and SOMO isosurface meshes at the accepted gas-phase radical geometry |
+| `water` | radical anion re-optimized in IEF-PCM water, with harmonic modes |
+| `neutral` | O-protonated neutral semiquinone (one tautomer) in IEF-PCM water |
+| `closed` | closed-shell gas-phase optimization and harmonic modes |
+
+A result is accepted only if the SCF converged, there is no imaginary mode, the mode count is
+3N−6 and, for radicals, the wavefunction is stable with ⟨S²⟩ within 0.05 of 0.75. Rejected results
+are kept on disk and shown as "not accepted". Run `npm run index:dft` after adding results; it
+rebuilds `src/data/dft.json`, which the tests check against the files. Implicit solvent is a
+continuum, not explicit water; none of these numbers is a pKa or a measured spectrum.
+
+## Measured IR bands and protein context
+
+- `scripts/build_spectra.py` stores the strongest absorption maxima of NIST Chemistry WebBook IR
+  spectra in `src/data/spectra.json` (band positions, sample state and link only; the spectra are
+  not redistributed). They are drawn under the computed modes and never assigned to them.
+- `scripts/build_proteins.py` extracts, from listed PDB entries, the deposited ligand and the
+  residues within 4.5 Å into `src/data/proteins.json`. An entry is used only if the ligand's
+  heavy atoms match the atlas molecule. Nothing is docked or scored.
+
+## Add a molecule from a PubChem CID
+
+```bash
+npm run add:molecule -- --cid 5280343 --id quercetin --family Flavonoids --dry-run
+npm run add:molecule -- --cid 5280343 --id quercetin --family Flavonoids
+npm test && npm run validate:structures
+```
+
+The command checks formula and InChIKey against PubChem, rejects salts, ions, radicals and
+unspecified stereocentres, builds the conformer, 2D drawing and normal modes, and appends the
+record to `src/data/molecules.added.json`. It attaches no biology: add context, sources, rate
+constants and pathway arrows by hand, each with a citation.
