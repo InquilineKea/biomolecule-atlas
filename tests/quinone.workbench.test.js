@@ -5,12 +5,15 @@ import { createHash } from "node:crypto";
 import { validateDataset, validateQuantumResult, validateModes, STATUSES } from "../shared/chem-schema.js";
 import { reactions, reactionEndpoints, layout } from "../src/data/reactions.js";
 import { sources, kineticConstants } from "../src/data/evidence.quinone.js";
+import { allSources, kineticConstants as coreConstants } from "../src/data/evidence.js";
 import { dopamineBranches, pathwayEndpoints } from "../src/data/pathways.js";
 import { simulateConditions, sensitivity, rateSet, dismutationK, thiolK, defaultConditions as d, QUINONE_POOLS, scaffolds } from "../src/quinone/conditions.js";
 import { mergeQuantum } from "../src/data/quantum.js";
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url)));
 const molecules = read("../src/data/molecules.quinone.json"), comparisons = read("../src/data/comparisons.json"), radicals = read("../src/data/radicals.json");
+const catalog = [...read("../src/data/molecules.core.json"), ...molecules.filter((m) => !read("../src/data/molecules.core.json").some((c) => c.id === m.id))];
+const allConstants = [...kineticConstants, ...coreConstants.filter((c) => !kineticConstants.some((q) => q.id === c.id))];
 const byId = Object.fromEntries(molecules.map((m) => [m.id, m]));
 
 test("shared contract matches its pinned hash", () => {
@@ -19,12 +22,12 @@ test("shared contract matches its pinned hash", () => {
 });
 
 test("whole dataset passes the shared contract", () => {
-  assert.deepEqual(validateDataset({ molecules, sources, constants: kineticConstants, reactions, endpoints: { ...pathwayEndpoints, ...reactionEndpoints } }), []);
+  assert.deepEqual(validateDataset({ molecules: catalog, sources: allSources, constants: allConstants, reactions, endpoints: { ...pathwayEndpoints, ...reactionEndpoints } }), []);
 });
 
 test("every reaction arrow carries source, conditions, limits and an explicit rate state", () => {
   for (const r of reactions) {
-    assert.ok(sources[r.evidence.source], r.id);
+    assert.ok(allSources[r.evidence.source], r.id);
     for (const k of ["temperature", "pH", "oxygen"]) assert.ok(r.evidence.conditions[k], `${r.id} ${k}`);
     assert.ok(r.evidence.limits.length > 20, r.id);
     assert.ok(STATUSES.includes(r.evidence.rate.status), r.id);
@@ -35,7 +38,7 @@ test("every reaction arrow carries source, conditions, limits and an explicit ra
 });
 
 test("rates are never transferred between compounds", () => {
-  const k = Object.fromEntries(kineticConstants.map((c) => [c.id, c]));
+  const k = Object.fromEntries(allConstants.map((c) => [c.id, c]));
   for (const r of reactions)
     for (const id of r.evidence.rate.constants || [])
       assert.ok(k[id].molecules.includes(r.from) || k[id].molecules.includes(r.to), `${r.id} uses ${id}`);
@@ -151,4 +154,20 @@ test("comparison maps pair like elements and aligned coordinates cover every ato
   assert.equal(byId.dopamine.atoms[pair("dopamine", "dopal").onlyA[0]].element, "N");
   assert.equal(byId.dopal.atoms[pair("dopamine", "dopal").onlyB[0]].element, "O");
   assert.equal(pair("bq14", "bq-sq").onlyA.length + pair("bq14", "bq-sq").onlyB.length, 0);
+});
+
+test("cross-domain map joins steroid, estrogen and redox chemistry on one canvas", () => {
+  const branches = new Set(reactions.map((r) => r.branch));
+  for (const b of ["steroidogenesis", "estrogen", "oxidation", "oxygen"]) assert.ok(branches.has(b), b);
+  // cholesterol reaches an estrogen quinone and its fates by following arrows
+  const seen = new Set(["chol"]), queue = ["chol"];
+  while (queue.length) { const id = queue.shift(); for (const r of reactions) if (r.from === id && !seen.has(r.to)) seen.add(r.to), queue.push(r.to); }
+  for (const id of ["e2", "4oh-e2", "e2q34", "eq-sq", "eq-dna"]) assert.ok(seen.has(id), id);
+  // estrone-quinone half-lives stay on estrone quinones only; Timblin arrow stays on the tested hydroxyestrogen
+  assert.ok(reactions.filter((r) => ["e2q23", "e2q34"].includes(r.from)).every((r) => r.evidence.rate.status === "Not found"));
+  const timblin = reactions.filter((r) => r.evidence.source === "timblin");
+  assert.deepEqual(timblin.map((r) => r.from), ["4oh-e1"]);
+  // no two nodes share a grid position
+  const spots = Object.values(layout).map((p) => p.join());
+  assert.equal(new Set(spots).size, spots.length);
 });

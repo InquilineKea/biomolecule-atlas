@@ -12,6 +12,7 @@ import {
   Layers,
   Info,
   X,
+  Link2,
 } from "lucide-react";
 import molecules from "./data/catalog";
 import { allSources as sources, kineticConstants, redoxPotentials, referenceRows, pairs } from "./data/evidence";
@@ -34,6 +35,9 @@ const tabs = [
 ];
 const families = ["All molecules", ...new Set(molecules.map((m) => m.family))];
 import { filterMolecules } from "./library";
+import PathwayCanvas from "./quinone/PathwayCanvas";
+import { reactions, layout, branchInfo } from "./data/reactions";
+import { writeParams, parseSelection } from "./urlState";
 
 function Formula({ text }) {
   return (
@@ -252,9 +256,17 @@ export default function App() {
     [search, setSearch] = useState(""),
     [family, setFamily] = useState("All molecules"),
     [collection, setCollection] = useState(null),
-    [compare, setCompare] = useState(false),
-    [compareId, setCompareId] = useState("4oh-e1"),
-    [pathSel, setPathSel] = useState(null),
+    [compare, setCompare] = useState(molecules.some((m) => m.id === query.get("compare"))),
+    [compareId, setCompareId] = useState(molecules.some((m) => m.id === query.get("compare")) ? query.get("compare") : "4oh-e1"),
+    [pathSel, setPathSel] = useState(() => {
+      const sel = parseSelection(query.get("path"));
+      return sel && (sel.type === "reaction" ? reactions.some((r) => r.id === sel.id) : layout[sel.id]) ? sel : null;
+    }),
+    [pathView, setPathView] = useState({
+      hidden: (query.get("hide") || "").split(",").filter((b) => branchInfo[b]),
+      trace: layout[query.get("trace")] ? query.get("trace") : null,
+    }),
+    [copied, setCopied] = useState(false),
     [fromMap, setFromMap] = useState(false),
     [workspace, setWorkspace] = useState(
       query.get("workspace") === "redox" ? "redox" : "steroids",
@@ -291,15 +303,37 @@ export default function App() {
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", tab);
-    url.searchParams.set("molecule", selected);
-    url.searchParams.set("workspace", workspace);
-    window.history.replaceState({}, "", url);
+    writeParams({ tab, molecule: selected, workspace });
     document.title =
       (tab === "molecules" ? m.name : tabs.find(([id]) => id === tab)[1]) +
       " · Biomolecule atlas";
   }, [tab, selected, workspace]);
+  useEffect(() => {
+    writeParams({
+      compare: tab === "molecules" && compare ? compareId : null,
+      path: tab === "chemistry" && pathSel ? `${pathSel.type}:${pathSel.id}` : null,
+      hide: tab === "chemistry" ? pathView.hidden.join(",") : null,
+      trace: tab === "chemistry" ? pathView.trace : null,
+      ...(tab === "molecules" && !compare ? {} : { mode: null, surface: null }),
+      ...(tab === "kinetics" && workspace === "redox" ? {} : { cond: null }),
+    });
+  }, [tab, compare, compareId, pathSel, pathView, workspace]);
+  const copyLink = () =>
+    navigator.clipboard?.writeText(window.location.href).then(
+      () => (setCopied(true), setTimeout(() => setCopied(false), 1800)),
+      () => window.prompt("Copy this link", window.location.href),
+    ) ?? window.prompt("Copy this link", window.location.href);
+  const map = (focus) => (
+    <PathwayCanvas
+      molecules={molecules}
+      selection={pathSel}
+      setSelection={setPathSel}
+      onOpen={(id) => onSelect(id, true)}
+      focus={pathSel || pathView.trace ? "all" : focus}
+      initial={pathView}
+      onState={setPathView}
+    />
+  );
   return (
     <TooltipProvider>
       <header className="app-header">
@@ -316,6 +350,10 @@ export default function App() {
           <span>{molecules.length} structures</span>
           <span>{kineticConstants.length} kinetic records</span>
         </div>
+        <Button variant="secondary" size="sm" onClick={copyLink} aria-live="polite">
+          <Link2 size={15} />
+          <span>{copied ? "Link copied" : "Copy link to this view"}</span>
+        </Button>
         <Button
           variant="secondary"
           size="sm"
@@ -323,7 +361,7 @@ export default function App() {
             download(
               "biomolecule-atlas-data.json",
               JSON.stringify(
-                { version: 2, molecules, kineticConstants, redoxKinetics: referenceRows, redoxPotentials, sources },
+                { version: 3, molecules, kineticConstants, redoxKinetics: referenceRows, redoxPotentials, reactions, sources },
                 null,
                 2,
               ),
@@ -467,7 +505,6 @@ export default function App() {
                 size="sm"
                 variant="secondary"
                 onClick={() => {
-                  setWorkspace("redox");
                   setTab("chemistry");
                   setTimeout(
                     () =>
@@ -649,14 +686,29 @@ export default function App() {
             )
           ) : tab === "chemistry" ? (
             workspace === "redox" ? (
-              <QuinoneChemistry
-                molecules={molecules}
-                onSelect={onSelect}
-                selection={pathSel}
-                setSelection={setPathSel}
-              />
+              <QuinoneChemistry molecules={molecules} onSelect={onSelect} map={map("redox")} />
             ) : (
-              <Chemistry molecules={molecules} onSelect={onSelect} />
+              <>
+                <section className="panel">
+                  <h2>Cross-domain pathway map</h2>
+                  <p>
+                    One map from cholesterol through steroid hormones, estrogens, catechol estrogens and their
+                    quinones, continuing below into dopamine, quinone and semiquinone chemistry. Drag to pan, scroll
+                    or pinch to zoom; select a molecule for its structure or an arrow for that reaction's evidence,
+                    conditions and rate constant.
+                  </p>
+                  {map("steroids")}
+                  <div className="callout warning">
+                    <Info size={19} />
+                    <p>
+                      Arrows are formal chemistry and enzyme assignments from the cited sources, not measured flux in
+                      any tissue. The macrophage findings of Timblin et al. are drawn only for the tested
+                      hydroxyestrogen and are not extended to other quinones, cell types or organisms.
+                    </p>
+                  </div>
+                </section>
+                <Chemistry molecules={molecules} onSelect={onSelect} />
+              </>
             )
           ) : (
             <Evidence onSelect={onSelect} />

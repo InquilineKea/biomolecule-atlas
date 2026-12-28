@@ -2428,3 +2428,12 @@ html.dark .path-thumb { background: transparent; }
 @media (max-width: 700px) {
   .workspace-switch { margin: 14px 14px 0; max-width: calc(100% - 28px); }
 }
+
+/* Cross-domain map branches */
+:root { --blue-branch: #2c6aa8; --rose: #a8456b; }
+html.dark { --blue-branch: #8dbdea; --rose: #eb9bb8; }
+.c-blue i, .fill-blue { color: var(--blue-branch); fill: var(--blue-branch); }
+.c-rose i, .fill-rose { color: var(--rose); fill: var(--rose); }
+.path-edge.c-blue .stroke { stroke: var(--blue-branch); }
+.path-edge.c-rose .stroke { stroke: var(--rose); }
+.path-node.plain rect { stroke: var(--blue-branch); }

@@ -3,7 +3,7 @@ import { Button } from "@devin/ds-kit";
 import { ZoomIn, ZoomOut, Maximize2, ArrowRight, X } from "lucide-react";
 import { reactions, layout, branchInfo, reactionEndpoints } from "../data/reactions";
 import { pathwayEndpoints } from "../data/pathways";
-import { sources, referenceRows } from "../data/evidence.quinone";
+import { allSources as sources, referenceRows, kineticConstants } from "../data/evidence";
 import { number } from "../utils";
 
 const CELL_X = 200, CELL_Y = 118, W = 150, H = 54;
@@ -17,6 +17,15 @@ export const bounds = {
   w: Math.max(...xs) - Math.min(...xs) + W + 60,
   h: Math.max(...ys) - Math.min(...ys) + H + 60,
 };
+// Opening frames: the whole map is always there, the workspace only chooses where it opens.
+const SPLIT = -2 * CELL_Y;
+export const frames = {
+  all: bounds,
+  steroids: { ...bounds, h: SPLIT - bounds.y },
+  redox: { ...bounds, y: SPLIT, h: bounds.y + bounds.h - SPLIT },
+};
+const allConstants = [...referenceRows, ...kineticConstants.filter((c) => !referenceRows.some((q) => q.id === c.id))];
+export const traceStarts = [["chol", "cholesterol"], ["e2", "estradiol"], ["dopamine", "dopamine"]];
 
 // Clip the centre-to-centre line to the two node boxes.
 export function edgePoints(from, to) {
@@ -48,7 +57,7 @@ const hasRate = (r) => r.evidence.rate.status !== "Not found";
 
 function ReactionPanel({ reaction: r, name, onNode }) {
   const ev = r.evidence, src = sources[ev.source];
-  const constants = referenceRows.filter((c) => ev.rate.constants.includes(c.id));
+  const constants = allConstants.filter((c) => ev.rate.constants.includes(c.id));
   return (
     <div className="path-panel-body">
       <p className="eyebrow">Reaction · {branchInfo[r.branch].title}</p>
@@ -138,16 +147,17 @@ function NodePanel({ id, byId, name, onOpen, onReaction }) {
   );
 }
 
-export default function PathwayCanvas({ molecules, selection, setSelection, onOpen }) {
+export default function PathwayCanvas({ molecules, selection, setSelection, onOpen, focus = "all", initial = {}, onState }) {
   const byId = useMemo(() => Object.fromEntries(molecules.map((m) => [m.id, m])), [molecules]);
   const name = (id) => byId[id]?.short || endpoints[id]?.name || id;
-  const [view, setView] = useState({ x: bounds.x, y: bounds.y, w: bounds.w, h: bounds.h });
-  const [hidden, setHidden] = useState([]);
-  const [trace, setTrace] = useState(false);
+  const [view, setView] = useState({ ...(frames[focus] || bounds) });
+  const [hidden, setHidden] = useState(initial.hidden || []);
+  const [trace, setTrace] = useState(initial.trace || null);
+  useEffect(() => onState?.({ hidden, trace }), [hidden, trace]);
   const svg = useRef(null), drag = useRef(null);
   const shown = reactions.filter((r) => !hidden.includes(r.branch));
   const nodes = [...new Set(shown.flatMap((r) => [r.from, r.to]))];
-  const traced = trace ? downstream("dopamine", shown) : null;
+  const traced = trace && layout[trace] ? downstream(trace, shown) : null;
   const selReaction = selection?.type === "reaction" ? reactions.find((r) => r.id === selection.id) : null;
   const selNode = selection?.type === "node" ? selection.id : null;
 
@@ -235,9 +245,11 @@ export default function PathwayCanvas({ molecules, selection, setSelection, onOp
           ))}
         </div>
         <div className="button-row">
-          <Button size="sm" variant={trace ? "primary-accent" : "secondary"} aria-pressed={trace} onClick={() => setTrace(!trace)}>
-            {trace ? "Showing fates of dopamine" : "Trace dopamine"}
-          </Button>
+          {traceStarts.map(([id, label]) => (
+            <Button key={id} size="sm" variant={trace === id ? "primary-accent" : "secondary"} aria-pressed={trace === id} onClick={() => setTrace(trace === id ? null : id)}>
+              {trace === id ? `Showing fates of ${label}` : `Trace ${label}`}
+            </Button>
+          ))}
           <Button size="sm" variant="secondary" aria-label="Zoom in" onClick={() => zoom(1 / 1.3)}><ZoomIn size={15} /></Button>
           <Button size="sm" variant="secondary" aria-label="Zoom out" onClick={() => zoom(1.3)}><ZoomOut size={15} /></Button>
           <Button size="sm" variant="secondary" aria-label="Fit pathway to view" onClick={() => setView({ ...bounds })}><Maximize2 size={15} /></Button>
@@ -254,7 +266,7 @@ export default function PathwayCanvas({ molecules, selection, setSelection, onOp
           onPointerCancel={up}
           onClick={() => !drag.current?.moved && setSelection(null)}
           role="group"
-          aria-label="Dopamine and quinone pathway map. Drag to pan, scroll or pinch to zoom."
+          aria-label="Steroid, estrogen, quinone and dopamine pathway map. Drag to pan, scroll or pinch to zoom."
         >
           <defs>
             {Object.values(branchInfo).map((b) => (
@@ -291,7 +303,7 @@ export default function PathwayCanvas({ molecules, selection, setSelection, onOp
             return (
               <g
                 key={id}
-                className={"path-node" + (m ? (m.radicalElectrons ? " radical" : m.family === "Reduced precursors" ? " reduced" : " quinone") : " endpoint") + (on ? " selected" : "") + (dim("nodes", id) ? " dim" : "")}
+                className={"path-node" + (m ? (m.radicalElectrons ? " radical" : /quinone/i.test(m.family) || m.family === "Quinones" ? " quinone" : /Reduced|Catechol|Dopamine|Biogenic/.test(m.family) ? " reduced" : " plain") : " endpoint") + (on ? " selected" : "") + (dim("nodes", id) ? " dim" : "")}
                 transform={`translate(${x - W / 2} ${y - H / 2})`}
                 tabIndex={0}
                 role="button"
@@ -301,7 +313,7 @@ export default function PathwayCanvas({ molecules, selection, setSelection, onOp
                 onKeyDown={key({ type: "node", id })}
               >
                 <rect width={W} height={H} rx="6" />
-                <text x={W / 2} y={22} textAnchor="middle" className="title">{m ? m.short : endpoints[id].name.split(" / ")[0].slice(0, 22)}</text>
+                <text x={W / 2} y={22} textAnchor="middle" className="title">{(m ? m.short : endpoints[id].name.split(" / ")[0]).slice(0, 19)}</text>
                 <text x={W / 2} y={40} textAnchor="middle" className="sub">{m ? m.subclass.slice(0, 26) : "no single structure"}</text>
               </g>
             );
