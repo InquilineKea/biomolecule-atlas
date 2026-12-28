@@ -80,6 +80,7 @@ function LogChart({ rows, band, show }) {
 }
 
 const START = { ...defaultConditions, kRed1: 1, sod: 1 };
+const CHART = { factor: 2, band: 1, show: "0156" };
 
 export default function ConditionLab() {
   const [c, setC] = useState(() => {
@@ -87,13 +88,19 @@ export default function ConditionLab() {
     return scaffolds[d.scaffold] ? d : START;
   });
   useEffect(() => writeParams({ cond: encodeDiff(c, START) || null }), [c]);
-  const [factor, setFactor] = useState(2);
-  const [bandOn, setBandOn] = useState(true);
+  const chart0 = useMemo(() => {
+    const d = decodeDiff(readParam("chart"), CHART);
+    const show = /^[0-9]+$/.test(d.show) ? [...new Set([...d.show].map(Number))].filter((i) => i < speciesNames.length).sort() : [0, 1, 5, 6];
+    return { factor: Math.min(10, Math.max(1.1, d.factor)), band: d.band !== 0, show };
+  }, []);
+  const [factor, setFactor] = useState(chart0.factor);
+  const [bandOn, setBandOn] = useState(chart0.band);
   const set = (k) => (v) => setC((old) => ({ ...old, [k]: v }));
   const s = scaffolds[c.scaffold];
   const result = useMemo(() => simulateConditions(c), [c]);
   const band = useMemo(() => (bandOn ? sensitivity(c, factor) : null), [c, factor, bandOn]);
-  const [show, setShow] = useState([0, 1, 5, 6]);
+  const [show, setShow] = useState(chart0.show);
+  useEffect(() => writeParams({ chart: encodeDiff({ factor, band: bandOn ? 1 : 0, show: show.join("") }, CHART) || null }), [factor, bandOn, show]);
   const total = c.q0, end = result.end;
   const sinks = result.superoxideSinks;
   const exportCsv = () =>
