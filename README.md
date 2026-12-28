@@ -192,3 +192,7 @@ python3 scripts/quantum/build_response_atlas.py
 npm test
 ```
 The generator verifies atom order against the original radical construction, and the tests verify source SHA-256, state acceptance, proper rotations, matched energy arithmetic, and overlap bounds and reversal symmetry. No new DFT calculations, solvent free energies, pKa, reaction barriers, toxicity or kinetic predictions are claimed by this module.
+
+### Bond-coordinate vibrational fingerprints
+
+The quantum workbench now projects each common bond-length gradient onto all archived harmonic modes in a mass-weighted coordinate basis, displaying normalized geometric bond participation, weighted frequencies, length changes and effective mode counts. A frequency-band subspace analysis orthogonalizes projected common-nucleus modes and computes projector overlap, separating degenerate mixtures and different ranks from single-mode pair comparisons. Actual 542 accepted-state bond spectra have raw projection sums between 0.99800 and 1.00185. No IR or Raman intensities, reaction barriers or rate constants are implied. Failed state pairs are unavailable. Static companion: `node scripts/quantum/build_vibration_guide.mjs`.

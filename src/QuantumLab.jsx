@@ -6,6 +6,7 @@ import { labels, order, energies, comparison, modeOverlap, rotate, bestMode } fr
 import { csv, download } from "./utils.js";
 import { readParam, writeParams } from "./urlState.js";
 import "./quantumLab.css";
+import VibrationLab from "./VibrationLab";
 const fmt=(x,n=3)=>x===null||x===undefined?"–":Number(x).toFixed(n);
 const sign=(x,n=3)=>x==null?"–":(x>0?"+":"")+fmt(x,n);
 const atomColors={C:"#b4c6d7",O:"#e66b6a",H:"#e9edf3",N:"#60a0eb",S:"#f7ce60"};
@@ -135,6 +136,7 @@ export default function QuantumLab({onSelect}){
   <button className="q-btn" onClick={()=>download("matched-nuclei-"+id+"-"+aa+"-"+bb+".csv",csv([["Atom","Element","aligned displacement A","spin A (e)","spin B (e)","spin delta (e)"],...comp.rows.map(x=>[x.i+1,x.el,x.d,x.a,x.b,x.delta])]),"text/csv")}><Download size={14}/> Export atom response CSV</button>
   </section>
   <ModeMatrix A={A} B={B} mat={mat} ia={ai} ib={bi} setIA={setIA} setIB={setIB} playing={playing} setPlaying={setPlaying} amp={amp} setAmp={setAmp}/>
+  <VibrationLab q={q} a={aa} b={bb} ai={ai} bi={bi} setIA={setIA} setIB={setIB} setHighlight={setHighlight} changeId={changeId} setPlaying={setPlaying}/>
   <section className="panel q-panel"><h2>What these calculations are (and aren't)</h2><p>Accepted optimized PBE0/def2-SVPD structures and harmonic modes, with density fitting, are taken from the atlas' archived calculations. Gas-phase and IEF-PCM water (dielectric ≈78.36) may differ in both geometry and self-consistent electronic state. The model does not include explicit solvent, protein, finite-temperature ensembles, proton chemical potential, activation barriers, or actual biochemical rates. A bond-length or Mulliken-spin shift does not specify electrophilicity, a Fukui function, or detoxification. The O-protonated state is one tautomer only. Failed optimizations are not interpolated.</p><p>Atom numbering is preserved by the parent→radical graph construction and O-protonation appends one H. Pairwise rigid alignments use a proper rotation on the common heavy nuclei. Mode analysis uses standard-mass weighting of the archived normalized Cartesian mode displacements. Raw states include their own method and convergence metadata. <a href="https://github.com/InquilineKea/biomolecule-atlas/tree/main/scripts/quantum" target="_blank" rel="noreferrer">Reproducible source and derived-data script ↗</a></p></section>
  </div>;
 }
