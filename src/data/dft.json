@@ -139,6 +139,53 @@
    ],
    "hasSurfaces": true,
    "modeCount": 30
+  },
+  "neutral": {
+   "method": "UKS PBE0/def2-SVPD, density fitting, IEF-PCM water (eps 78.36)",
+   "charge": 0,
+   "multiplicity": 2,
+   "accepted": true,
+   "scfConverged": true,
+   "wavefunctionStable": true,
+   "spinSquare": 0.7778446150045291,
+   "imaginaryModes": 0,
+   "expected": 33,
+   "energyHartree": -381.389648479616,
+   "shiftFromStartRmsd": 0.035711362837778246,
+   "protonatedOxygen": 7,
+   "hardware": "GPU (gpu4pyscf, NVIDIA T4)",
+   "spinPopulation": [
+    -0.1985,
+    0.3044,
+    -0.0581,
+    0.3384,
+    0.2882,
+    -0.1913,
+    0.4522,
+    0.0881,
+    0.0029,
+    -0.0143,
+    -0.0128,
+    -0.0001,
+    0.0009
+   ],
+   "elements": [
+    "C",
+    "C",
+    "C",
+    "O",
+    "C",
+    "C",
+    "C",
+    "O",
+    "H",
+    "H",
+    "H",
+    "H",
+    "H"
+   ],
+   "hasSurfaces": true,
+   "modeCount": 33
   }
  },
  "bq12-sq": {
