@@ -108,6 +108,7 @@ def attempt(mol, solvent, grid, start, optimize_geometry=True):
                 cpu = mf.to_cpu()
                 _, _, stable, _ = cpu.stability(return_status=True)
                 r["energyHartree"] = float(mf.e_tot)
+                r["scfConverged"] = bool(mf.converged)
             r["wavefunctionStable"] = bool(stable)
         except Exception as e:
             r["wavefunctionStable"] = None
@@ -121,7 +122,9 @@ def attempt(mol, solvent, grid, start, optimize_geometry=True):
         r["spinPopulationSum"] = float(sum(spin))
         r["surfaces"] = surfaces(mol, cpu)
     if not optimize_geometry:
-        r["accepted"] = bool(r["scfConverged"] and abs(r["spinSquare"] - 0.75) < 0.05)
+        r["accepted"] = bool(r["scfConverged"] and r["wavefunctionStable"] is True and abs(r["spinSquare"] - 0.75) < 0.05)
+        if not r["accepted"]:
+            r.pop("surfaces", None)
         return r
     hess = mf.Hessian().kernel()
     hess = np.asarray(hess.get() if hasattr(hess, "get") else hess)
@@ -203,6 +206,9 @@ def main():
     quin = json.loads((ROOT / "src/data/molecules.quinone.json").read_text())
     ids = {m["id"] for m in core}
     data = core + [m for m in quin if m["id"] not in ids]
+    extra = ROOT / "src/data/molecules.added.json"
+    if extra.exists():
+        data += json.loads(extra.read_text())
     (OUT / kind).mkdir(parents=True, exist_ok=True)
     lib.num_threads(8)
     for rec in sorted(data, key=lambda m: len(m["atoms"])):

@@ -12,7 +12,7 @@ for (const kind of ["density", "water", "neutral", "closed"]) {
     const s = Object.fromEntries(KEEP.filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
     if (r.spinPopulation) s.spinPopulation = r.spinPopulation;
     if (r.elements) s.elements = r.elements;
-    s.hasSurfaces = !!(r.surfaces?.spinDensity?.pos && r.surfaces?.somo);
+    s.hasSurfaces = !!(r.accepted && r.surfaces?.spinDensity?.pos && r.surfaces?.somo);
     s.modeCount = r.modes?.length ?? 0;
     (out[r.id] ??= {})[kind] = s;
   }
