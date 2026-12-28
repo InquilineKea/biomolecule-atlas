@@ -163,7 +163,7 @@ export default function Compare({ left, right }) {
       });
     };
   }, [left.id, right.id, f, overlay]);
-  const tag = (m) => (m.radicalElectrons ? (m.quantum ? "Open-shell DFT geometry (gas phase)" : "Formal radical · parent geometry") : "MMFF94s conformer");
+  const tag = (m) => (m.radicalElectrons ? (m.quantum ? `Open-shell DFT geometry (${m.quantum.solvent ? "implicit water" : "gas phase"})` : "Formal radical · parent geometry") : "MMFF94s conformer");
   return (
     <section className="compare-linked">
       <div className="compare-status">

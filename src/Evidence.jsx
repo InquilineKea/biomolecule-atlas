@@ -175,8 +175,15 @@ export default function Evidence({ onSelect }) {
           flexible; the displayed shape is one of many. Semiquinone
           radical anions whose open-shell DFT calculation passed every check
           show that optimized gas-phase geometry, per-atom spin populations and
-          DFT vibrations; the others stay on the parent quinone's coordinates
-          without normal modes. Dopamine-family molecules are
+          DFT vibrations. If the gas-phase optimization was rejected but the
+          same anion in implicit water (a polarizable continuum, no explicit
+          water molecules) is an accepted minimum, that geometry is shown and
+          labeled as implicit water; this is the case for the DOPAC
+          semiquinone. A radical with neither stays on the parent quinone's
+          coordinates without normal modes. A few small closed-shell molecules
+          also offer DFT frequencies as an alternative to the force field.
+          Measured IR band positions, where shown, come from the NIST Chemistry
+          WebBook and are never assigned to computed modes. Dopamine-family molecules are
           drawn neutral; protonation states and tautomers are not enumerated. The library is
           curated and non-exhaustive.
         </p>

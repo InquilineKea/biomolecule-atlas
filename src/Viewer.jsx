@@ -607,7 +607,7 @@ export default function Viewer({ molecule, compact = false }) {
       `${molecule.id}-normal-modes.json`,
       JSON.stringify({
         molecule: molecule.id, name: molecule.name, method: vibData.method,
-        note: "Computed harmonic estimate for one isolated conformer; not a measured IR or Raman spectrum. d = per-atom displacement (x, y, z), scaled so the largest atom moves 1. Audio pitch = wavenumber × " + AUDIO_HZ_PER_CM + " Hz per cm⁻¹.",
+        note: "Computed harmonic estimate for one conformer (" + (molecule.quantum?.solvent ? "implicit water, no explicit solvent molecules" : "isolated molecule") + "); not a measured IR or Raman spectrum. d = per-atom displacement (x, y, z), scaled so the largest atom moves 1. Audio pitch = wavenumber × " + AUDIO_HZ_PER_CM + " Hz per cm⁻¹.",
         elements: molecule.atoms.map((a) => a.element), positionsAngstrom: shown.atoms.map((a) => a.pos),
         modes: vibData.modes.map((x, i) => ({ index: i + 1, wavenumberCm: x.cm, thz: +modeFacts(x.cm).thz.toFixed(4), audioHz: audibleHz(x.cm), displacement: x.d })),
       }, null, 1),
@@ -940,7 +940,7 @@ export default function Viewer({ molecule, compact = false }) {
                 <option value="ff">Force field (MMFF94s)</option>
                 <option value="dft">DFT (PBE0/def2-SVPD, gas phase)</option>
               </select>
-              <small>Switching also switches the displayed geometry to the one each method optimized.</small>
+              <small>Switching also switches the displayed geometry to the one each method optimized. The SDF download stays the force-field conformer; the DFT coordinates are in Mode data (JSON).</small>
             </label>
           )}
           {vibOpen && vibError && <p role="alert">{vibError}</p>}
@@ -1101,7 +1101,7 @@ export default function Viewer({ molecule, compact = false }) {
                 </p>
               )}
               <p>
-                {vibData.method} on the displayed {molecule.quantum || vibSource === "dft" ? "optimized geometry" : "conformer"}, isolated molecule.{" "}
+                {vibData.method} on the displayed {molecule.quantum || vibSource === "dft" ? "optimized geometry" : "conformer"}, {molecule.quantum?.solvent ? "in implicit water (no explicit solvent molecules)" : "isolated molecule"}.{" "}
                 {vibData.unresolved
                   ? ` ${vibData.unresolved} very soft torsion(s) fall below the numerical resolution and are omitted.`
                   : ""}
