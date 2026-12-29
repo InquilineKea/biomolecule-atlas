@@ -736,7 +736,7 @@ export default function App() {
           chemistry
         </span>
         <a
-          href="https://app.devin.ai/sessions/66860dd592d6434f8a30edc07fa3612b"
+          href="https://github.com/InquilineKea/biomolecule-atlas/issues"
           target="_blank"
           rel="noreferrer"
         >
