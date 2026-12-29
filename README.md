@@ -196,3 +196,7 @@ The generator verifies atom order against the original radical construction, and
 ### Bond-coordinate vibrational fingerprints
 
 The quantum workbench now projects each common bond-length gradient onto all archived harmonic modes in a mass-weighted coordinate basis, displaying normalized geometric bond participation, weighted frequencies, length changes and effective mode counts. A frequency-band subspace analysis orthogonalizes projected common-nucleus modes and computes projector overlap, separating degenerate mixtures and different ranks from single-mode pair comparisons. Actual 542 accepted-state bond spectra have raw projection sums between 0.99800 and 1.00185. No IR or Raman intensities, reaction barriers or rate constants are implied. Failed state pairs are unavailable. Static companion: `node scripts/quantum/build_vibration_guide.mjs`.
+
+## Plant chemical evolution
+
+[Interactive plant phylogeny and specialized-metabolite catalog](https://inquilinekea.github.io/biomolecule-atlas/library/plant-metabolites.html). The selected evidence panel contains 19 lineage examples, 17 family categories, 38 occurrence/pathway records and 12 PubChem reference identity depictions. It is an independent source-linked visual notebook and does not add simulated 3D conformers to the core molecular library. Counts indicate curation coverage only; absence of a cell is not chemical absence. The complete machine-readable panel is `public/library/plant-metabolites.json`.

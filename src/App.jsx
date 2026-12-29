@@ -394,6 +394,7 @@ export default function App() {
             {label}
           </button>
         ))}
+        <a href="library/plant-metabolites.html" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"10px 12px",fontWeight:650,color:"inherit",textDecoration:"none"}}><GitBranch size={17}/>Plant chemical evolution ↗</a>
         <span>STRUCTURE → REACTIVITY → BIOLOGY</span>
       </nav>
       {tab === "overview" ? (
@@ -729,6 +730,7 @@ export default function App() {
       )}
       <footer>
         <a href="library/">Molecule catalog &amp; methods (text)</a>
+        <a href="library/plant-metabolites.html">Plant chemical evolution</a>
         <span>
           Research & education · not medical advice · curated, non-exhaustive
           chemistry

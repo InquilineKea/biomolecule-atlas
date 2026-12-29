@@ -1,0 +1,920 @@
+{
+  "sources": {
+    "phy": [
+      "One Thousand Plant Transcriptomes Initiative (2019), Nature",
+      "https://doi.org/10.1038/s41586-019-1693-2",
+      "Nuclear/plastid analyses supported seed-plant split and Cycadales + Ginkgo; placements of Gnetales and some angiosperm nodes differ across analyses."
+    ],
+    "cycgen": [
+      "Liu et al. (2022), Nature Plants — Cycas genome",
+      "https://doi.org/10.1038/s41477-022-01129-7",
+      "Extant species-rich cycad lineages diversified recently; ancient stem ages do not make living species ancestral or unchanged."
+    ],
+    "cycasin": [
+      "Nishida et al. (1955) — Cycasin isolation",
+      "https://doi.org/10.1271/bbb1924.19.77",
+      "Chemical isolation from Japanese cycad seeds, comparison with macrozamin from Australian cycads."
+    ],
+    "cycbif": [
+      "Phytochemical Investigation of Cycas circinalis and Cycas revoluta Leaflets",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC3711132/",
+      "25 reported leaf compounds from multiple structural families; NMR evidence for structurally identified isolates."
+    ],
+    "gink": [
+      "Forman et al. (2022), Nature Communications — Ginkgolide gene cluster",
+      "https://doi.org/10.1038/s41467-022-32879-9",
+      "Five unusual P450 activities establish early pathway chemistry; not the complete biosynthesis of every final trilactone."
+    ],
+    "ginkflav": [
+      "Beck & Stengel (2016), Phytochemistry — Spatial mass spectrometry",
+      "https://pubmed.ncbi.nlm.nih.gov/27233155/",
+      "Leaf glycosides and biflavonoids identified by HPLC/MS and spatially mapped with MALDI imaging."
+    ],
+    "ginkcoum": [
+      "Tang et al. (2001), Phytochemistry — Ginkgo coumaroyl flavonol glycosides",
+      "https://pubmed.ncbi.nlm.nih.gov/11738417/",
+      "Isolation of acylated flavonol glycosides from Ginkgo leaves."
+    ],
+    "pine": [
+      "Geisler et al. (2016), Plant Physiology — Conifer CYP720B modularity",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4854711/",
+      "Functionally characterized alternative P450 routes in lodgepole pine, jack pine and Sitka spruce; overlapping resin-acid products."
+    ],
+    "pinevolatile": [
+      "Host tree monoterpene composition and bark beetle host shifts (2016)",
+      "https://www.sciencedirect.com/science/article/pii/S0378112715005393",
+      "Host monoterpene profiles and association with beetle response; not a survey of bristlecone pine."
+    ],
+    "yew": [
+      "Biosynthesis of the highly oxygenated tetracyclic core skeleton of Taxol (2024)",
+      "https://doi.org/10.1038/s41467-024-46583-3",
+      "Experimental pathway reconstruction of an oxygenated Taxol core; not evidence every taxane in every conifer is the same."
+    ],
+    "mag": [
+      "The chromosome-scale genome of Magnolia officinalis (2021)",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8417397/",
+      "HPLC measured magnolol/honokiol in five tissues; RNA-seq found candidate lignan pathway genes."
+    ],
+    "magvolatile": [
+      "Xu et al. (2009) — Tissue-specific volatile constituents in Magnolia",
+      "https://doi.org/10.1002/jssc.200900378",
+      "GC-MS detected 90, 82, and 76 compounds in stem, branch and root bark oils from the selected samples."
+    ],
+    "magprocess": [
+      "Yu et al. (2010) — Magnolia bark composition before and after processing",
+      "https://pubmed.ncbi.nlm.nih.gov/20939279/",
+      "HPLC/GC evidence for β-eudesmol, magnolol, honokiol and magnoloside A; treatment changed observed contents."
+    ],
+    "oak": [
+      "Scalbert et al. (1990) — Quercus robur heartwood ellagitannins",
+      "https://doi.org/10.1016/S0021-9673(01)89568-6",
+      "Primary purification and identification of castalagin and vescalagin in heartwood."
+    ],
+    "oak2": [
+      "Roburin A, a dimeric ellagitannin from Quercus robur (1991)",
+      "https://www.sciencedirect.com/science/article/pii/003194229184148L",
+      "NMR evidence for ellagitannin epimers and the dimeric roburin A."
+    ],
+    "oakiso": [
+      "Molecular evolution of terpene synthase underlying isoprene emission in Fagaceae (2026)",
+      "https://pubmed.ncbi.nlm.nih.gov/42207996/",
+      "Eight species, ancestral enzyme reconstruction, independent acquisition of isoprene synthase activity in two lineages."
+    ],
+    "hop": [
+      "HlPT-1, a membrane-bound prenyltransferase in hops (2012)",
+      "https://pubmed.ncbi.nlm.nih.gov/22166201/",
+      "Functional recombinant enzyme assays and hop gland-associated prenylated compound families."
+    ],
+    "lemon": [
+      "Molecular cloning of a GPP-specific aromatic prenyltransferase from lemon (2014)",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4149733/",
+      "ClPT1 geranyl donor and coumarin acceptor specificity demonstrated; not the same substrate class as hop PT."
+    ],
+    "walnut": [
+      "McCoy et al. (2018) — Juglone naphthalenoid origin in black walnut",
+      "https://doi.org/10.1038/s41438-018-0067-5",
+      "Metabolic profiling and transcriptomics support use of phylloquinone-pathway intermediate in roots; terminal steps unresolved."
+    ],
+    "oat": [
+      "Comprehensive mutant chemotyping of Avena avenacin cluster (2025)",
+      "https://pubmed.ncbi.nlm.nih.gov/40106352/",
+      "12-gene cluster plus two auxiliary genes; fluorescence of N-methyl anthranilate-modified avenacin A-1 in root tips."
+    ],
+    "periwinkle": [
+      "Completion of the canonical vinblastine/vincristine pathway (2018)",
+      "https://doi.org/10.1111/tpj.14111",
+      "Characterized specific previously missing gene steps with biochemical and in planta evidence."
+    ],
+    "beet": [
+      "Relaxation of tyrosine pathway regulation in betalain evolution (2017)",
+      "https://pubmed.ncbi.nlm.nih.gov/28990194/",
+      "Biochemical and phylogenetic evidence of upstream regulation contributing to Caryophyllales pigment evolution."
+    ],
+    "brassica": [
+      "Aliphatic glucosinolate study in Chinese cabbage (2008)",
+      "https://pubmed.ncbi.nlm.nih.gov/18593532/",
+      "Different gene perturbations altered specific glucosinolate profiles; effect is genotype and metabolite specific."
+    ],
+    "cassava": [
+      "Cassava glucosides in seedlings (1992)",
+      "https://pubmed.ncbi.nlm.nih.gov/1727632/",
+      "Linamarin and lotaustralin identified as distinct amino-acid-derived metabolite families; no preparation guidance."
+    ],
+    "moss": [
+      "Transcriptional and functional characterization of DXS in Physcomitrium (2024)",
+      "https://doi.org/10.1111/plb.13741",
+      "Early land-plant MEP entry enzymes conserve function with differential regulation."
+    ],
+    "evo": [
+      "Investigation of terpene diversification across sequenced plant genomes (2015)",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4291660/",
+      "17 genomes; different TS/CYP assembly patterns in monocots and eudicots."
+    ],
+    "phen": [
+      "Evolution of phenylpropanoid pathway enzyme families (2021)",
+      "https://doi.org/10.1111/tpj.15387",
+      "Phylogenetic evidence for multiple lineage-specific radiations of phenylpropanoid-related enzyme families."
+    ],
+    "inga": [
+      "Diversity and divergence in Inga secondary metabolism (2022)",
+      "https://pubmed.ncbi.nlm.nih.gov/36263711/",
+      "Nearly 100 tree species; weak phylogenetic signal of many compound classes; chemistry need not follow the species tree."
+    ],
+    "lotus": [
+      "LOTUS initiative (2022), eLife",
+      "https://doi.org/10.7554/eLife.70780",
+      "Open referenced structure–organism occurrence resources; occurrence entries are not a uniformly sampled matrix."
+    ],
+    "acyl": [
+      "Evolution of a plant gene cluster in Solanaceae (2020), eLife",
+      "https://elifesciences.org/articles/56717",
+      "Genetic and biochemical analyses of lineage-specific acylsugar diversification from primary fatty-acid metabolism."
+    ],
+    "bristle": [
+      "Bentz et al. (2017), New Phytologist — Great Basin bristlecone pine defense traits",
+      "https://doi.org/10.1111/nph.14191",
+      "29 monoterpenes quantified in constitutive phloem. Bristlecone and foxtail pines had higher total constitutive monoterpenes than limber pine; α-pinene comprised the majority versus below half in limber pine. Traits and ecology do not establish a single-compound cause of longevity."
+    ],
+    "bristlevoc": [
+      "Mountain pine beetles use volatile cues to locate host limber pine and avoid non-host Great Basin bristlecone pine (2015)",
+      "https://pubmed.ncbi.nlm.nih.gov/26332317/",
+      "Volatile chemistry and beetle-choice experiment; response depended on mixture/context, not a single emission."
+    ]
+  },
+  "taxa": [
+    {
+      "id": "moss",
+      "name": "Mosses",
+      "species": "Physcomitrium patens",
+      "group": "Bryophyte",
+      "desc": "Lineage context and shared precursor capacity, not an inventory of every moss."
+    },
+    {
+      "id": "fern",
+      "name": "Ferns",
+      "species": "Monilophytes",
+      "group": "Vascular plants",
+      "desc": "Context-only leaf; no curated representative molecule in this initial panel."
+    },
+    {
+      "id": "cycad",
+      "name": "Cycads",
+      "species": "Cycas spp. / Australian cycads",
+      "group": "Gymnosperm",
+      "desc": "Azoxy glycosides and biflavonoids: ancient lineage, modern species."
+    },
+    {
+      "id": "ginkgo",
+      "name": "Ginkgo",
+      "species": "Ginkgo biloba",
+      "group": "Gymnosperm",
+      "desc": "Complex diterpene/sesquiterpene trilactones plus flavonoid diversity."
+    },
+    {
+      "id": "pine",
+      "name": "Pines",
+      "species": "Pinus contorta / banksiana",
+      "group": "Pinaceae",
+      "desc": "Resin acids and volatiles measured in lodgepole/jack pine; bristlecone pine has a separate measured profile."
+    },
+    {
+      "id": "bristle",
+      "name": "Bristlecone pine",
+      "species": "Pinus longaeva",
+      "group": "Pinaceae",
+      "desc": "Ancient individuals of a living lineage. Primary phloem and volatile studies examined actual Great Basin bristlecone pines versus foxtail/limber pines."
+    },
+    {
+      "id": "yew",
+      "name": "Yews",
+      "species": "Taxus spp.",
+      "group": "Taxaceae",
+      "desc": "Taxane diterpenoids; yews are conifers, not pines."
+    },
+    {
+      "id": "magnolia",
+      "name": "Magnolias",
+      "species": "Magnolia officinalis",
+      "group": "Magnoliid",
+      "desc": "Neolignans plus volatile terpenoids and phenylethanoid glycosides."
+    },
+    {
+      "id": "oat",
+      "name": "Oats",
+      "species": "Avena spp.",
+      "group": "Monocot",
+      "desc": "Complex triterpenoid glycosides linking multiple primary pathways."
+    },
+    {
+      "id": "oak",
+      "name": "Oaks",
+      "species": "Quercus spp.",
+      "group": "Eudicot · Fagaceae",
+      "desc": "Heartwood ellagitannins and independent isoprene synthase activity in selected species."
+    },
+    {
+      "id": "walnut",
+      "name": "Walnuts",
+      "species": "Juglans nigra",
+      "group": "Eudicot · Juglandaceae",
+      "desc": "Quinones drawn from a branch of shared primary metabolism."
+    },
+    {
+      "id": "hop",
+      "name": "Hops",
+      "species": "Humulus lupulus",
+      "group": "Eudicot · Cannabaceae",
+      "desc": "Aromatic prenylation and diverse acylphloroglucinols."
+    },
+    {
+      "id": "lemon",
+      "name": "Citrus",
+      "species": "Citrus limon",
+      "group": "Eudicot · Rutaceae",
+      "desc": "Geranylated coumarins; a distinct aromatic prenyltransferase."
+    },
+    {
+      "id": "beet",
+      "name": "Beets",
+      "species": "Beta vulgaris",
+      "group": "Eudicot · Caryophyllales",
+      "desc": "Tyrosine-derived betalain pigments; not anthocyanins."
+    },
+    {
+      "id": "periwinkle",
+      "name": "Periwinkles",
+      "species": "Catharanthus roseus",
+      "group": "Eudicot · Apocynaceae",
+      "desc": "Layered monoterpene-indole alkaloid specialization."
+    },
+    {
+      "id": "brassica",
+      "name": "Brassicas",
+      "species": "Brassica rapa",
+      "group": "Eudicot · Brassicaceae",
+      "desc": "Amino-acid-derived glucosinolate chemistry."
+    },
+    {
+      "id": "cassava",
+      "name": "Cassava",
+      "species": "Manihot esculenta",
+      "group": "Eudicot · Euphorbiaceae",
+      "desc": "Cyanogenic glucoside chemistry; toxicology is context dependent."
+    },
+    {
+      "id": "tomato",
+      "name": "Nightshades",
+      "species": "Solanum spp.",
+      "group": "Eudicot · Solanaceae",
+      "desc": "Acylsugars derived from lipid-related enzymes."
+    },
+    {
+      "id": "inga",
+      "name": "Inga trees",
+      "species": "Inga spp.",
+      "group": "Eudicot · Fabaceae",
+      "desc": "Comparative metabolomics shows close relatives can have divergent profiles."
+    }
+  ],
+  "fams": [
+    {
+      "id": "hemi",
+      "name": "Hemiterpenes · C5",
+      "origin": "isoprenoid"
+    },
+    {
+      "id": "mono",
+      "name": "Monoterpenes · C10",
+      "origin": "isoprenoid"
+    },
+    {
+      "id": "sesqui",
+      "name": "Sesquiterpenes · C15",
+      "origin": "isoprenoid"
+    },
+    {
+      "id": "di",
+      "name": "Diterpenoids · C20 core",
+      "origin": "isoprenoid"
+    },
+    {
+      "id": "tri",
+      "name": "Triterpenoids / saponins · C30 core",
+      "origin": "isoprenoid"
+    },
+    {
+      "id": "lignan",
+      "name": "Lignans / neolignans",
+      "origin": "phenyl"
+    },
+    {
+      "id": "flav",
+      "name": "Flavonoids & biflavonoids",
+      "origin": "phenyl"
+    },
+    {
+      "id": "tannin",
+      "name": "Hydrolysable tannins",
+      "origin": "phenyl"
+    },
+    {
+      "id": "phen-gly",
+      "name": "Phenylethanoid / phenolic glycosides",
+      "origin": "phenyl"
+    },
+    {
+      "id": "prenyl",
+      "name": "Prenylated aromatics / mixed origin",
+      "origin": "mixed"
+    },
+    {
+      "id": "quinone",
+      "name": "Specialized naphthoquinones",
+      "origin": "mixed"
+    },
+    {
+      "id": "alk",
+      "name": "Terpenoid indole alkaloids",
+      "origin": "mixed"
+    },
+    {
+      "id": "bet",
+      "name": "Betalains",
+      "origin": "amino"
+    },
+    {
+      "id": "gluco",
+      "name": "Glucosinolates",
+      "origin": "amino"
+    },
+    {
+      "id": "azoxy",
+      "name": "Azoxy glycosides",
+      "origin": "amino"
+    },
+    {
+      "id": "cyano",
+      "name": "Cyanogenic glycosides",
+      "origin": "amino"
+    },
+    {
+      "id": "acyl",
+      "name": "Acylsugars",
+      "origin": "lipid"
+    }
+  ],
+  "rows": [
+    {
+      "id": "cyc-cycasin",
+      "taxon": "cycad",
+      "family": "azoxy",
+      "name": "Cycasin",
+      "context": "Cycas revoluta · seeds",
+      "evidence": "isolated",
+      "source": "cycasin",
+      "note": "Azoxy-linked glycoside; not an isoprenoid. Toxic metabolite; no medicinal or preparation inference.",
+      "cid": 5459896
+    },
+    {
+      "id": "cyc-macro",
+      "taxon": "cycad",
+      "family": "azoxy",
+      "name": "Macrozamin",
+      "context": "Australian cycads · comparison",
+      "evidence": "reported",
+      "source": "cycasin",
+      "note": "Same aglycone class as cycasin but different carbohydrate moiety; citation compares earlier isolation.",
+      "cid": null
+    },
+    {
+      "id": "cyc-bi",
+      "taxon": "cycad",
+      "family": "flav",
+      "name": "Tetrahydroisoginkgetin",
+      "context": "Cycas circinalis · leaflets",
+      "evidence": "isolated",
+      "source": "cycbif",
+      "note": "Hydrogenated and methylated biflavonoid; NMR-identified in cyclic leaf specialization.",
+      "cid": null
+    },
+    {
+      "id": "cyc-flav",
+      "taxon": "cycad",
+      "family": "flav",
+      "name": "Flavan-3-ol derivatives",
+      "context": "Cycas spp. · leaflets",
+      "evidence": "isolated",
+      "source": "cycbif",
+      "note": "Separate flavonoid subfamily isolated alongside biflavonoids; not evidence of all flavonoids in every cycad.",
+      "cid": null
+    },
+    {
+      "id": "cyc-lig",
+      "taxon": "cycad",
+      "family": "lignan",
+      "name": "Lignan isolates",
+      "context": "Cycas spp. · leaflets",
+      "evidence": "isolated",
+      "source": "cycbif",
+      "note": "Lignan structural classes documented alongside other phenolics; precise structures in paper.",
+      "cid": null
+    },
+    {
+      "id": "gink-gb",
+      "taxon": "ginkgo",
+      "family": "di",
+      "name": "Ginkgolide B",
+      "context": "Ginkgo biloba · terpene trilactones",
+      "evidence": "pathway",
+      "source": "gink",
+      "note": "Highly oxygenated diterpenoid lactone; early levopimaradiene/P450 chemistry established; final pathway not all resolved.",
+      "cid": 11973122
+    },
+    {
+      "id": "gink-bil",
+      "taxon": "ginkgo",
+      "family": "sesqui",
+      "name": "Bilobalide",
+      "context": "Ginkgo biloba · terpene trilactones",
+      "evidence": "reported",
+      "source": "gink",
+      "note": "C15 trilactone; related complexity, not necessarily a direct FPP-derived route. Do not force a sesquiterpene synthase origin from formula.",
+      "cid": 73581
+    },
+    {
+      "id": "gink-flav",
+      "taxon": "ginkgo",
+      "family": "flav",
+      "name": "Quercetin-, kaempferol-, isorhamnetin-related glycosides",
+      "context": "Ginkgo biloba · leaf sections",
+      "evidence": "mapped",
+      "source": "ginkflav",
+      "note": "HPLC/MS plus spatial imaging of glycosides; multiple isomers and aglycone classes.",
+      "cid": null
+    },
+    {
+      "id": "gink-bif",
+      "taxon": "ginkgo",
+      "family": "flav",
+      "name": "Biflavonoids",
+      "context": "Ginkgo biloba · leaf sections",
+      "evidence": "mapped",
+      "source": "ginkflav",
+      "note": "A spatially distinct pool of coupled flavonoids; related chemistry also documented in cycads.",
+      "cid": null
+    },
+    {
+      "id": "gink-acyl",
+      "taxon": "ginkgo",
+      "family": "phen-gly",
+      "name": "Coumaroyl flavonol glycosides",
+      "context": "Ginkgo biloba · leaves",
+      "evidence": "isolated",
+      "source": "ginkcoum",
+      "note": "Cross-family decoration: aromatic glycoside with coumaroyl group, evidence of synthesis diversity.",
+      "cid": null
+    },
+    {
+      "id": "pine-ab",
+      "taxon": "pine",
+      "family": "di",
+      "name": "Abietic acid",
+      "context": "Pinus contorta / banksiana · conifer pathway",
+      "evidence": "pathway",
+      "source": "pine",
+      "note": "C20 abietane scaffold; distinct CYP720B routes produce overlapping resin-acid endpoints.",
+      "cid": 10569
+    },
+    {
+      "id": "pine-neo",
+      "taxon": "pine",
+      "family": "di",
+      "name": "Neoabietic, levopimaric & palustric acids",
+      "context": "Pinus / Picea · compared enzymes",
+      "evidence": "pathway",
+      "source": "pine",
+      "note": "Alternative diterpenoid resin-acid outcomes in the same experimental pathway study.",
+      "cid": null
+    },
+    {
+      "id": "pine-pim",
+      "taxon": "pine",
+      "family": "di",
+      "name": "Pimaric, isopimaric & sandaracopimaric acids",
+      "context": "Pinus / Picea · compared enzymes",
+      "evidence": "pathway",
+      "source": "pine",
+      "note": "Resin acid alternatives produced by CYP720B clade III, distinct from clade I overlap.",
+      "cid": null
+    },
+    {
+      "id": "pine-pin",
+      "taxon": "pine",
+      "family": "mono",
+      "name": "α-Pinene",
+      "context": "Jack/lodgepole pine host comparisons",
+      "evidence": "reported",
+      "source": "pinevolatile",
+      "note": "Volatile C10 monoterpene. Host chemistry and beetle response; not a bristlecone assay.",
+      "cid": null
+    },
+    {
+      "id": "yew-tax",
+      "taxon": "yew",
+      "family": "di",
+      "name": "Paclitaxel",
+      "context": "Taxus brevifolia and other Taxus research",
+      "evidence": "pathway",
+      "source": "yew",
+      "note": "Elaborated taxane diterpenoid core with aromatic side groups; not C20 total molecular formula.",
+      "cid": 36314
+    },
+    {
+      "id": "yew-bac",
+      "taxon": "yew",
+      "family": "di",
+      "name": "Baccatin-type taxanes",
+      "context": "Taxus spp. · needle/core research",
+      "evidence": "pathway",
+      "source": "yew",
+      "note": "Biosynthetic core elaboration; the cited experiment reconstructs an oxygenated taxane core, not universal complete production.",
+      "cid": null
+    },
+    {
+      "id": "mag-mag",
+      "taxon": "magnolia",
+      "family": "lignan",
+      "name": "Magnolol",
+      "context": "Magnolia officinalis · five tissues",
+      "evidence": "measured",
+      "source": "mag",
+      "note": "Biphenolic neolignan, positional connectivity differs from honokiol.",
+      "cid": 72300
+    },
+    {
+      "id": "mag-hon",
+      "taxon": "magnolia",
+      "family": "lignan",
+      "name": "Honokiol",
+      "context": "Magnolia officinalis · five tissues",
+      "evidence": "measured",
+      "source": "mag",
+      "note": "Same formula as magnolol, different phenolic/allyl substitution connectivity.",
+      "cid": 72303
+    },
+    {
+      "id": "mag-eud",
+      "taxon": "magnolia",
+      "family": "sesqui",
+      "name": "β-Eudesmol",
+      "context": "Magnolia officinalis · bark",
+      "evidence": "measured",
+      "source": "magprocess",
+      "note": "C15 oxygenated sesquiterpene marker; amounts can change with processing.",
+      "cid": null
+    },
+    {
+      "id": "mag-mags",
+      "taxon": "magnolia",
+      "family": "phen-gly",
+      "name": "Magnoloside A",
+      "context": "Magnolia officinalis · bark",
+      "evidence": "isolated",
+      "source": "magprocess",
+      "note": "Phenolic glycoside chemically distinct from biphenolic neolignans.",
+      "cid": null
+    },
+    {
+      "id": "oak-cast",
+      "taxon": "oak",
+      "family": "tannin",
+      "name": "Castalagin",
+      "context": "Quercus robur · heartwood",
+      "evidence": "isolated",
+      "source": "oak",
+      "note": "Hydrolyzable ellagitannin, C41H26O26; stereochemical epimer of vescalagin.",
+      "cid": 12302513
+    },
+    {
+      "id": "oak-vesc",
+      "taxon": "oak",
+      "family": "tannin",
+      "name": "Vescalagin",
+      "context": "Quercus robur · heartwood",
+      "evidence": "isolated",
+      "source": "oak",
+      "note": "Same molecular formula, different stereochemistry; not the same chemical identifier.",
+      "cid": 168165
+    },
+    {
+      "id": "oak-rob",
+      "taxon": "oak",
+      "family": "tannin",
+      "name": "Roburin A",
+      "context": "Quercus robur · heartwood",
+      "evidence": "isolated",
+      "source": "oak2",
+      "note": "Dimeric ellagitannin, NMR supports linked vescalagin subunits.",
+      "cid": null
+    },
+    {
+      "id": "oak-iso",
+      "taxon": "oak",
+      "family": "hemi",
+      "name": "Isoprene",
+      "context": "Subgenus Quercus · enzyme lineages",
+      "evidence": "pathway",
+      "source": "oakiso",
+      "note": "Two independent IsPS activities from monoterpene-producing ancestors in sampled gene lineages; not universal in oak.",
+      "cid": null
+    },
+    {
+      "id": "wal-jug",
+      "taxon": "walnut",
+      "family": "quinone",
+      "name": "Juglone",
+      "context": "Juglans nigra · roots",
+      "evidence": "pathway",
+      "source": "walnut",
+      "note": "C10 naphthoquinone; phylloquinone-derived naphthalenoid intermediate supported, terminal enzymes unresolved.",
+      "cid": 3806
+    },
+    {
+      "id": "hop-xan",
+      "taxon": "hop",
+      "family": "prenyl",
+      "name": "Xanthohumol",
+      "context": "Humulus lupulus · glandular trichomes",
+      "evidence": "pathway",
+      "source": "hop",
+      "note": "Prenylated chalcone: hybrid flavonoid/isoprenoid chemical architecture.",
+      "cid": 639665
+    },
+    {
+      "id": "hop-hul",
+      "taxon": "hop",
+      "family": "prenyl",
+      "name": "Humulone and lupulone class",
+      "context": "Humulus lupulus · female flowers",
+      "evidence": "pathway",
+      "source": "hop",
+      "note": "Prenylated acylphloroglucinols; chemically distinct acceptor from chalcones.",
+      "cid": null
+    },
+    {
+      "id": "lemon-coum",
+      "taxon": "lemon",
+      "family": "prenyl",
+      "name": "Geranylated coumarins",
+      "context": "Citrus limon · recombinant ClPT1",
+      "evidence": "pathway",
+      "source": "lemon",
+      "note": "Distinct GPP-specific prenyltransferase accepts coumarin. No assumption that hop uses same enzyme.",
+      "cid": null
+    },
+    {
+      "id": "oat-ave",
+      "taxon": "oat",
+      "family": "tri",
+      "name": "Avenacin A-1",
+      "context": "Avena spp. · roots",
+      "evidence": "pathway",
+      "source": "oat",
+      "note": "Glycosylated and acylated triterpene, fluorescent anthranilate decoration; multiple connected biochemical branches.",
+      "cid": 441907
+    },
+    {
+      "id": "oat-aveb",
+      "taxon": "oat",
+      "family": "tri",
+      "name": "Avenacin B-1 / A-2 / B-2",
+      "context": "Avena spp. · root metabolite variants",
+      "evidence": "pathway",
+      "source": "oat",
+      "note": "Alternative acyl groups and scaffold variants; not abundance or activity ranking.",
+      "cid": null
+    },
+    {
+      "id": "beat-bet",
+      "taxon": "beet",
+      "family": "bet",
+      "name": "Betalain pigments",
+      "context": "Beta vulgaris · Caryophyllales",
+      "evidence": "pathway",
+      "source": "beet",
+      "note": "Tyrosine-derived pigments; upstream enzyme regulation relaxed in this lineage.",
+      "cid": null
+    },
+    {
+      "id": "peri-vin",
+      "taxon": "periwinkle",
+      "family": "alk",
+      "name": "Vinblastine / vincristine",
+      "context": "Catharanthus roseus · leaves",
+      "evidence": "pathway",
+      "source": "periwinkle",
+      "note": "Monoterpenoid indole alkaloids, complex coupling of specialized components. Established antineoplastic application; no self-use.",
+      "cid": null
+    },
+    {
+      "id": "peri-vind",
+      "taxon": "periwinkle",
+      "family": "alk",
+      "name": "Vindoline and catharanthine",
+      "context": "Catharanthus roseus · pathway branches",
+      "evidence": "pathway",
+      "source": "periwinkle",
+      "note": "Different alkaloid scaffold branches that contribute to dimeric products.",
+      "cid": null
+    },
+    {
+      "id": "brass-glu",
+      "taxon": "brassica",
+      "family": "gluco",
+      "name": "Gluconapin and glucobrassicanapin",
+      "context": "Brassica rapa · Chinese cabbage",
+      "evidence": "measured",
+      "source": "brassica",
+      "note": "Aliphatic glucosinolates with distinct responses to gene perturbations.",
+      "cid": null
+    },
+    {
+      "id": "cass-lin",
+      "taxon": "cassava",
+      "family": "cyano",
+      "name": "Linamarin and lotaustralin",
+      "context": "Manihot esculenta · seedling tissues",
+      "evidence": "reported",
+      "source": "cassava",
+      "note": "Amino-acid-derived cyanogenic glycosides; source documents occurrence/biological pathway. No extraction or release guidance.",
+      "cid": null
+    },
+    {
+      "id": "tom-acyl",
+      "taxon": "tomato",
+      "family": "acyl",
+      "name": "Acylsugar diversity",
+      "context": "Solanum species · glandular trichomes",
+      "evidence": "pathway",
+      "source": "acyl",
+      "note": "Pathway novelty from genes related to lipid metabolism, attachment of acyl chains on sugars.",
+      "cid": null
+    },
+    {
+      "id": "bristle-pin",
+      "taxon": "bristle",
+      "family": "mono",
+      "name": "α-Pinene-rich phloem monoterpenes",
+      "context": "Pinus longaeva · live tree phloem",
+      "evidence": "measured",
+      "source": "bristle",
+      "note": "29 compounds quantified; α-pinene was the majority in bristlecone/foxtail versus below 50% in limber pine. Higher total monoterpenes and other traits, no single-compound explanation for longevity.",
+      "cid": null
+    },
+    {
+      "id": "bristle-voc",
+      "taxon": "bristle",
+      "family": "mono",
+      "name": "3-Carene, D-limonene and volatile monoterpene mixture",
+      "context": "Pinus longaeva / P. flexilis · headspace",
+      "evidence": "measured",
+      "source": "bristlevoc",
+      "note": "Host limber pine emitted greater amounts of specific compounds; beetle response to the mixture cannot be predicted from a lone compound. Separate headspace and phloem measures.",
+      "cid": null
+    }
+  ],
+  "labels": {
+    "isoprenoid": "Isoprenoid / terpenoid",
+    "phenyl": "Shikimate / phenolic",
+    "mixed": "Mixed metabolic origins",
+    "amino": "Amino-acid linked",
+    "lipid": "Lipid-derived acylation"
+  },
+  "tree": {
+    "name": "Land plants",
+    "children": [
+      {
+        "name": "Bryophytes (selected)",
+        "children": [
+          {
+            "leaf": "moss"
+          }
+        ]
+      },
+      {
+        "name": "Vascular plants",
+        "children": [
+          {
+            "leaf": "fern"
+          },
+          {
+            "name": "Seed plants",
+            "children": [
+              {
+                "name": "Gymnosperms",
+                "children": [
+                  {
+                    "name": "Cycads + Ginkgo",
+                    "children": [
+                      {
+                        "leaf": "cycad"
+                      },
+                      {
+                        "leaf": "ginkgo"
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Conifers (selected)",
+                    "children": [
+                      {
+                        "name": "Pinus",
+                        "children": [
+                          {
+                            "leaf": "pine"
+                          },
+                          {
+                            "leaf": "bristle"
+                          }
+                        ]
+                      },
+                      {
+                        "leaf": "yew"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "Angiosperms",
+                "children": [
+                  {
+                    "leaf": "magnolia"
+                  },
+                  {
+                    "leaf": "oat"
+                  },
+                  {
+                    "name": "Eudicot examples",
+                    "children": [
+                      {
+                        "leaf": "oak"
+                      },
+                      {
+                        "leaf": "walnut"
+                      },
+                      {
+                        "leaf": "hop"
+                      },
+                      {
+                        "leaf": "lemon"
+                      },
+                      {
+                        "leaf": "beet"
+                      },
+                      {
+                        "leaf": "periwinkle"
+                      },
+                      {
+                        "leaf": "brassica"
+                      },
+                      {
+                        "leaf": "cassava"
+                      },
+                      {
+                        "leaf": "tomato"
+                      },
+                      {
+                        "leaf": "inga"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
