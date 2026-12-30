@@ -56,6 +56,11 @@ export default function Overview({
           <span>Steroid hormones · membranes · bile acids</span>
         </button>
       </section>
+      <section className="panel" style={{margin: "16px 0", padding: "18px"}}>
+        <p className="eyebrow">Companion chemical-space library</p>
+        <h2><a href="https://thealexkchen.github.io/metabolomics-chemical-library.html">Metabolomics Molecular Library Explorer <ArrowRight size={16} /></a></h2>
+        <p>Zoom and compare 685 exact released reference structures, search 6,000 formula-only records, and decode 168 NMR inputs plus OMICmAge and other assay labels. Separate from this atlas’s curated quantum and conformational measurements.</p>
+      </section>
       <div className="section-heading">
         <div>
           <h2>Explore a molecular collection</h2>
