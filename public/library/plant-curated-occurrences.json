@@ -1,0 +1,17 @@
+{
+  "schema": "curated-occurrences-v1",
+  "note": "Direct literature-supported records added editorially, distinct from the Wikidata/LOTUS snapshot. Column 4 is null when no Wikidata claim was verified; column 5 is primary source URL.",
+  "rows": [
+    [
+      "Olea europaea",
+      "Ligstroside (ligustroside)",
+      "14136859",
+      null,
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8470314/",
+      "Olive leaves and drupes; LC/FT tandem MS study reports the major secoiridoid glycosides. Tyrosol ester, not the catechol hydroxytyrosol ester oleuropein. PubChem C25H32O12 524.5 Da, ChEBI 149585."
+    ]
+  ],
+  "featured": [
+    "14136859"
+  ]
+}
